@@ -1,37 +1,75 @@
-import { DarkTheme, DefaultTheme, ThemeProvider } from '@react-navigation/native';
-import { useFonts } from 'expo-font';
-import { Stack } from 'expo-router';
-import * as SplashScreen from 'expo-splash-screen';
-import { useEffect } from 'react';
-import 'react-native-reanimated';
+import { router, SplashScreen, Stack } from 'expo-router'
+import { initializeApp } from 'firebase/app'
+import { initializeAuth, getReactNativePersistence } from 'firebase/auth'
+import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage'
+import { firebaseConfig } from '@/services/firebase/config'
+import { StatusBar } from 'expo-status-bar'
+import { useEffect } from 'react'
+import { getDatabase } from 'firebase/database'
+import AuthContextProvider, { useAuth } from '@/contexts/AuthContext'
+import { useFonts } from 'expo-font'
 
-import { useColorScheme } from '@/hooks/useColorScheme';
+const app = initializeApp(firebaseConfig)
+export const auth = initializeAuth(app, {
+  persistence: getReactNativePersistence(ReactNativeAsyncStorage),
+})
 
-// Prevent the splash screen from auto-hiding before asset loading is complete.
-SplashScreen.preventAutoHideAsync();
+export const db = getDatabase()
 
 export default function RootLayout() {
-  const colorScheme = useColorScheme();
-  const [loaded] = useFonts({
-    SpaceMono: require('../assets/fonts/SpaceMono-Regular.ttf'),
-  });
+  const [loaded, error] = useFonts({
+    'Inter-Black': require('../assets/fonts/Inter-Black.ttf'),
+    'Benton-SansRegular': require('../assets/fonts/BentonSansRegular.otf'),
+    'Benton-SansMedium': require('../assets/fonts/BentonSansMedium.otf'),
+    'Viga-Regular': require('../assets/fonts/Viga-Regular.ttf'),
+    'Inter-Regular': require('../assets/fonts/Inter-Regular.ttf'),
+    'Inter-Medium': require('../assets/fonts/Inter-Medium.ttf'),
+    'Inter-SemiBold': require('../assets/fonts/Inter-SemiBold.ttf'),
+    'Inter-Bold': require('../assets/fonts/Inter-Bold.ttf'),
+    'Inter-ExtraBold': require('../assets/fonts/Inter-ExtraBold.ttf'),
+  })
 
   useEffect(() => {
-    if (loaded) {
-      SplashScreen.hideAsync();
+    if (loaded || error) {
+      SplashScreen.hideAsync()
     }
-  }, [loaded]);
+  }, [loaded, error])
 
-  if (!loaded) {
-    return null;
+  if (!loaded && !error) {
+    return null
   }
 
   return (
-    <ThemeProvider value={colorScheme === 'dark' ? DarkTheme : DefaultTheme}>
-      <Stack>
-        <Stack.Screen name="(tabs)" options={{ headerShown: false }} />
-        <Stack.Screen name="+not-found" />
-      </Stack>
-    </ThemeProvider>
-  );
+    <>
+      <StatusBar />
+      <AuthContextProvider>
+        <RootLayoutContent />
+      </AuthContextProvider>
+    </>
+  )
+}
+
+function RootLayoutContent() {
+  const { user, isLoading } = useAuth()
+
+  useEffect(() => {
+    if (isLoading) return
+    if (user) {
+      router.navigate('/home')
+    } else {
+      router.navigate('(auth)')
+    }
+  }, [isLoading, user])
+
+  return (
+    <Stack
+      screenOptions={{
+        headerShown: false,
+      }}
+      initialRouteName='(auth)'
+    >
+      <Stack.Screen name='(auth)' options={{ headerShown: false }} />
+      <Stack.Screen name='home' options={{ headerShown: false }} />
+    </Stack>
+  )
 }
