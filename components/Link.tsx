@@ -18,7 +18,7 @@ const CustomLink = ({ href, children }: LinkProps) => {
 
 const styles = StyleSheet.create({
   link: {
-    fontFamily: 'Benton-SansMedium',
+    // fontFamily: 'Benton-SansMedium',
     fontSize: 13,
     textDecorationLine: 'underline',
     color: '#53E88B',

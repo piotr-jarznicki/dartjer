@@ -1,18 +1,19 @@
 {
   "expo": {
-    "name": "dartjer",
+    "name": "Dartjer",
     "slug": "dartjer",
     "version": "1.0.0",
     "orientation": "portrait",
-    "icon": "./assets/images/icon.png",
+    "icon": "./assets/icons/app-icon.png",
     "scheme": "myapp",
     "splash": {
-      "image": "./assets/images/splash.png",
+      "image": "./assets/icons/splash.png",
       "resizeMode": "contain",
-      "backgroundColor": "#ffffff"
+      "backgroundColor": "#0D0D0D"
     },
     "ios": {
-      "supportsTablet": true
+      "supportsTablet": true,
+      "bundleIdentifier": "com.ridante.dartjer"
     },
     "android": {
       "adaptiveIcon": {
@@ -28,6 +29,14 @@
     "plugins": ["expo-router", "expo-font"],
     "experiments": {
       "typedRoutes": true
+    },
+    "extra": {
+      "router": {
+        "origin": false
+      },
+      "eas": {
+        "projectId": "ca7e7ccb-a989-46c6-88b9-5c690ace74d9"
+      }
     }
   }
 }

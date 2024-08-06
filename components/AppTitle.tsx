@@ -1,3 +1,4 @@
+// @ts-nocheck
 import { LinearGradient } from 'expo-linear-gradient'
 import { StyleSheet, Text } from 'react-native'
 import MaskedView from '@react-native-masked-view/masked-view'

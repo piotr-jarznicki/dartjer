@@ -41,12 +41,11 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
     gap: 13,
     width: 152,
-    fontFamily: 'Inter-Black',
   },
   text: {
     color: 'white',
     fontSize: 14,
     letterSpacing: 0.5,
-    fontFamily: 'Benton-SansMedium',
+    fontFamily: 'BentonSansMedium',
   },
 })

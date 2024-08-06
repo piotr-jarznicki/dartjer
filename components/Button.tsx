@@ -1,17 +1,27 @@
 import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import { Text, StyleSheet, Pressable } from 'react-native'
+import { Text, StyleSheet, Pressable, ViewStyle, TextStyle } from 'react-native'
 
-interface Button {
+interface ButtonProps {
   text: string
   onPress: () => void
+  style?: ViewStyle
+  theme?: 'green' | 'red'
 }
 
-export default function Button({ text, onPress }: Button) {
+export default function Button({
+  text,
+  onPress,
+  style,
+  theme = 'green',
+}: ButtonProps) {
+  const gradientColors =
+    theme === 'green' ? ['#53E88B', '#15BE77'] : ['#FF5C5C', '#FF2525']
+
   return (
-    <Pressable style={styles.container} onPress={onPress}>
+    <Pressable style={[styles.container, style]} onPress={onPress}>
       <LinearGradient
-        colors={['#53E88B', '#15BE77']}
+        colors={gradientColors}
         start={{ x: 0, y: 0.5 }}
         end={{ x: 1, y: 0.5 }}
         style={styles.gradient}
@@ -37,8 +47,8 @@ const styles = StyleSheet.create({
     fontSize: 16,
     letterSpacing: 0.5,
     borderRadius: 15,
-    fontFamily: 'Benton-SansBold',
-  },
+    fontFamily: 'BentonSansMedium',
+  } as TextStyle,
   gradient: {
     borderRadius: 15,
     width: 141,

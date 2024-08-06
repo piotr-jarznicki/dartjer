@@ -8,6 +8,25 @@ import { useEffect } from 'react'
 import { getDatabase } from 'firebase/database'
 import AuthContextProvider, { useAuth } from '@/contexts/AuthContext'
 import { useFonts } from 'expo-font'
+import { useGameInvitations } from '@/hooks/useGameInvitations'
+import { useGetUserGames } from '@/hooks/useGetUserGames'
+import Menu from '@/components/Menu'
+import { View } from 'react-native'
+import { GameProvider } from '@/contexts/GameContext'
+
+SplashScreen.preventAutoHideAsync()
+
+interface AppLayoutProps {
+  children: React.ReactNode
+}
+
+function AppLayout({ children }: AppLayoutProps) {
+  return (
+    <>
+      <View style={{ flex: 1 }}>{children}</View>
+    </>
+  )
+}
 
 const app = initializeApp(firebaseConfig)
 export const auth = initializeAuth(app, {
@@ -19,8 +38,9 @@ export const db = getDatabase()
 export default function RootLayout() {
   const [loaded, error] = useFonts({
     'Inter-Black': require('../assets/fonts/Inter-Black.ttf'),
-    'Benton-SansRegular': require('../assets/fonts/BentonSansRegular.otf'),
-    'Benton-SansMedium': require('../assets/fonts/BentonSansMedium.otf'),
+    BentonSansRegular: require('../assets/fonts/BentonSansRegular.otf'),
+    BentonSansMedium: require('../assets/fonts/BentonSansMedium.otf'),
+    'Benton-SansBold': require('../assets/fonts/Benton-SansBold.otf'),
     'Viga-Regular': require('../assets/fonts/Viga-Regular.ttf'),
     'Inter-Regular': require('../assets/fonts/Inter-Regular.ttf'),
     'Inter-Medium': require('../assets/fonts/Inter-Medium.ttf'),
@@ -41,9 +61,11 @@ export default function RootLayout() {
 
   return (
     <>
-      <StatusBar />
+      <StatusBar style='light' />
       <AuthContextProvider>
-        <RootLayoutContent />
+        <GameProvider>
+          <RootLayoutContent />
+        </GameProvider>
       </AuthContextProvider>
     </>
   )
@@ -51,25 +73,51 @@ export default function RootLayout() {
 
 function RootLayoutContent() {
   const { user, isLoading } = useAuth()
-
+  const invitation = useGameInvitations()
+  const userGames = useGetUserGames()
   useEffect(() => {
-    if (isLoading) return
-    if (user) {
-      router.navigate('/home')
+    if (isLoading || !user) return
+
+    if (invitation) {
+      router.navigate('/(game)/invitation')
     } else {
-      router.navigate('(auth)')
+      const unfinishedGame = userGames.find(
+        (game) => game.finished === false && game.invitation === 'seen',
+      )
+      if (unfinishedGame) {
+        router.navigate(`/(game)/[${unfinishedGame.id}]`)
+      } else {
+        const justEndedGame = userGames.find(
+          (game) => game.finished === true && game.gameJustEnded === true,
+        )
+        if (justEndedGame) {
+          return
+        } else {
+          const createdGame = userGames.find(
+            (game) => game.creatorId === user.uid && !game.started,
+          )
+          if (!createdGame) {
+            router.navigate('/home')
+          }
+        }
+      }
     }
-  }, [isLoading, user])
+  }, [isLoading, user, invitation, userGames])
 
   return (
-    <Stack
-      screenOptions={{
-        headerShown: false,
-      }}
-      initialRouteName='(auth)'
-    >
-      <Stack.Screen name='(auth)' options={{ headerShown: false }} />
-      <Stack.Screen name='home' options={{ headerShown: false }} />
-    </Stack>
+    <>
+      <AppLayout>
+        <Stack
+          screenOptions={{
+            headerShown: false,
+          }}
+          initialRouteName='(auth)'
+        >
+          <Stack.Screen name='(auth)' options={{ headerShown: false }} />
+          <Stack.Screen name='home' options={{ headerShown: false }} />
+        </Stack>
+      </AppLayout>
+      <Menu />
+    </>
   )
 }

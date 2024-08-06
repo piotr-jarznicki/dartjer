@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 import {
   Alert,
   SafeAreaView,
@@ -64,6 +66,7 @@ export default function RegisterForm() {
 
           set(ref(db, 'users/' + user.uid), {
             nickname: nickname,
+            id: user.uid,
           })
             .then(() => {
               setEmail('')

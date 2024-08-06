@@ -106,7 +106,11 @@ export default function LoginForm() {
               <Text style={styles.errorText}>{errors.password}</Text>
             ) : null}
           </View>
-
+          <View style={styles.loginButtonContainer}>
+            <CustomLink href='/register'>
+              Nie masz konta? Zarejestruj się
+            </CustomLink>
+          </View>
           <Text style={styles.subtitleText}>Albo kontynuuj poprzez</Text>
           <View style={styles.authenticationButtonContainer}>
             {['Facebook', 'Google'].map((method) => (
@@ -118,9 +122,7 @@ export default function LoginForm() {
               />
             ))}
           </View>
-          <View style={styles.loginButtonContainer}>
-            <CustomLink href='/register'>Zarejestruj się</CustomLink>
-          </View>
+
           <Button text='Zaloguj' onPress={handleLogin} />
         </View>
       </SafeAreaView>
@@ -164,7 +166,7 @@ const styles = StyleSheet.create({
     width: 352,
     fontFamily: 'BentonSansRegular',
     fontSize: 14,
-    fontWeight: 400,
+    fontWeight: '400',
     color: '#666666',
   },
   subtitleText: {
@@ -180,8 +182,7 @@ const styles = StyleSheet.create({
     marginBottom: 20,
   },
   loginButtonContainer: {
-    flexDirection: 'row',
-    gap: 36,
     marginBottom: 20,
+    marginTop: 10,
   },
 })
