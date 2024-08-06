@@ -14,7 +14,7 @@ import {
   onAuthStateChanged,
 } from 'firebase/auth'
 import { ActivityIndicator } from 'react-native'
-import { auth } from '@/app/_layout'
+import { auth } from '@/services/firebase/config'
 
 type User = {
   displayName: string | null

@@ -1,14 +1,24 @@
 import React, { useState, useEffect } from 'react'
 import { View, Image, StyleSheet } from 'react-native'
-import { getDatabase, ref, onValue, off } from 'firebase/database'
-import { useAuth } from '@/contexts/AuthContext' // Załóżmy, że masz taki hook
+import { ref, onValue, off } from 'firebase/database'
+import { useAuth } from '@/contexts/AuthContext'
+import { db } from '@/services/firebase/config'
 
-const UserAvatar = ({ size = 100, userId, addBorder = false }) => {
+interface UserAvatarProps {
+  size?: number
+  userId?: string
+  addBorder?: boolean
+}
+
+const UserAvatar = ({
+  size = 100,
+  userId,
+  addBorder = false,
+}: UserAvatarProps) => {
   const [avatarUrl, setAvatarUrl] = useState(null)
-  const { user } = useAuth() // Hook do pobierania aktualnego użytkownika
+  const { user } = useAuth()
 
   useEffect(() => {
-    const db = getDatabase()
     const targetUserId = userId || (user && user.uid)
 
     if (!targetUserId) return
@@ -49,7 +59,7 @@ const UserAvatar = ({ size = 100, userId, addBorder = false }) => {
       height: size,
       borderRadius: size / 2,
       borderWidth: 3,
-      borderColor: '#4CAF50', // Zielony kolor dla bordera
+      borderColor: '#4CAF50',
     },
   })
 

@@ -3,11 +3,10 @@ import { useRef, useState } from 'react'
 import AuthenticationButton from '@/components/AuthenticationButton'
 import CustomLink from '@/components/Link'
 import Button from '@/components/Button'
-
 import { signInWithEmailAndPassword } from 'firebase/auth'
-import { auth } from '@/app/_layout'
 import { router } from 'expo-router'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
+import { auth } from '@/services/firebase/config'
 
 export default function LoginForm() {
   const [credentials, setCredentials] = useState({ email: '', password: '' })
@@ -33,7 +32,7 @@ export default function LoginForm() {
       validatePassword(credentials.password)
     ) {
       try {
-        const { user } = await signInWithEmailAndPassword(
+        await signInWithEmailAndPassword(
           auth,
           credentials.email,
           credentials.password,

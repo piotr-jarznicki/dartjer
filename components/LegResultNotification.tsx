@@ -1,6 +1,6 @@
 import React from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import TrophyIcon from '@/assets/icons/trophy (1).svg'
+import TrophyIcon from '@/assets/icons/trophy.svg'
 import LoserIcon from '@/assets/icons/skull.svg'
 
 interface LegResultNotificationProps {

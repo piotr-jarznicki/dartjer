@@ -23,7 +23,7 @@ const ResponseLoading: React.FC<ResponseLoadingProps> = ({
   textStyle = {},
   backgroundColor = 'rgba(22, 22, 22, 0.4)',
   visible,
-  timeout = 30000, // 30 sekund domyślnie
+  timeout = 30000,
 }) => {
   const [isVisible, setIsVisible] = useState(visible)
 
@@ -77,7 +77,6 @@ const styles = StyleSheet.create({
     padding: 30,
     borderRadius: 10,
     backgroundColor: '#161616',
-    // shadowColor: '#53E88B',
     shadowOffset: {
       width: 0,
       height: 2,

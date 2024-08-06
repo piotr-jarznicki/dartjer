@@ -1,24 +1,20 @@
 import { useState, useEffect } from 'react'
 import { ref, onValue, off, DataSnapshot } from 'firebase/database'
-import { db } from '@/app/_layout' // Zakładam, że masz taki import dla inicjalizacji Firebase
+import { db } from '@/app/_layout'
 
-// Interfejs reprezentujący strukturę danych użytkownika
 interface UserData {
   id: string
-  name: string
-  email: string
-  avatarUrl?: string
-  // Dodaj inne pola według potrzeb
+  nickname: string
+  profilePhoto?: string
 }
 
-// Typ dla stanu hooka
 type UserDataState = {
   userData: UserData | null
   loading: boolean
   error: Error | null
 }
 
-export const getOtherUserData = (userId: string): UserDataState => {
+export const getOtherUserData = (userId?: string): UserDataState => {
   const [state, setState] = useState<UserDataState>({
     userData: null,
     loading: true,
@@ -52,7 +48,6 @@ export const getOtherUserData = (userId: string): UserDataState => {
 
     const unsubscribe = onValue(userRef, handleData, handleError)
 
-    // Cleanup function
     return () => {
       off(userRef, 'value', handleData)
       unsubscribe()

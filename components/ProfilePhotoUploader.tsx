@@ -3,11 +3,11 @@ import { View, Button, Image, StyleSheet } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage'
 import { ref as dbRef, set } from 'firebase/database'
-import { useAuth } from '@/contexts/AuthContext' // Załóżmy, że masz taki hook
-import { db } from '@/app/_layout'
+import { useAuth } from '@/contexts/AuthContext'
+import { db } from '@/services/firebase/config'
 
 const ProfilePhotoUploader = () => {
-  const [image, setImage] = useState(null)
+  const [image, setImage] = useState('')
   const { user } = useAuth()
 
   const pickImage = async () => {
@@ -24,7 +24,7 @@ const ProfilePhotoUploader = () => {
     }
   }
 
-  const uploadImage = async (uri) => {
+  const uploadImage = async (uri: string) => {
     const response = await fetch(uri)
     const blob = await response.blob()
 
@@ -32,16 +32,9 @@ const ProfilePhotoUploader = () => {
     const storageRef = ref(storage, `profilePhotos/${user?.uid}`)
 
     try {
-      // Przesyłanie zdjęcia do Firebase Storage
       await uploadBytes(storageRef, blob)
-
-      // Pobieranie URL przesłanego zdjęcia
       const downloadURL = await getDownloadURL(storageRef)
-
-      // Zapisywanie URL zdjęcia w Realtime Database
-
       await set(dbRef(db, `users/${user?.uid}/profilePhoto`), downloadURL)
-
       console.log('Zdjęcie zostało przesłane i zapisane w bazie danych')
     } catch (error) {
       console.error('Błąd podczas przesyłania zdjęcia:', error)

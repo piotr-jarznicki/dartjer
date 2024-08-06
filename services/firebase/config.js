@@ -1,3 +1,9 @@
+import { initializeApp } from 'firebase/app'
+import { initializeAuth, getReactNativePersistence } from 'firebase/auth'
+import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage'
+
+import { getDatabase } from 'firebase/database'
+
 export const firebaseConfig = {
   apiKey: 'AIzaSyDkfowye80kom_2BBdXKQS-WnHOxwXSWJA',
   authDomain: 'dartjer.firebaseapp.com',
@@ -9,3 +15,10 @@ export const firebaseConfig = {
   databaseURL:
     'https://dartjer-default-rtdb.europe-west1.firebasedatabase.app/',
 }
+
+const app = initializeApp(firebaseConfig)
+export const auth = initializeAuth(app, {
+  persistence: getReactNativePersistence(ReactNativeAsyncStorage),
+})
+
+export const db = getDatabase()

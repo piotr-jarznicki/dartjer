@@ -1,48 +1,52 @@
-import React, { useEffect } from 'react'
+import React, { useEffect, useState } from 'react'
 import { View, Text, StyleSheet } from 'react-native'
 import { useGameInvitations } from '../hooks/useGameInvitations'
 import Button from './Button'
 import { getOtherUserData } from '@/hooks/getOtherUserData'
-import { router } from 'expo-router'
+import { Href, router } from 'expo-router'
 import { ref, update } from 'firebase/database'
 import { db } from '@/app/_layout'
 import UserAvatar from './UserAvatar'
 
-export function GameInvitationOverlay(): JSX.Element | null {
+export function GameInvitationOverlay() {
   const invitation = useGameInvitations()
-  const [creatorName, setCreatorName] = React.useState('')
+  const [creatorName, setCreatorName] = useState('')
   const { userData, loading } = getOtherUserData(invitation?.creatorId)
+
   useEffect(() => {
     if (loading) return
     if (!invitation) return
 
-    setCreatorName(userData?.nickname)
+    setCreatorName(userData?.nickname as string)
   }, [loading, userData, invitation])
 
   if (!invitation && !userData) return null
 
   const handleJoinGame = async () => {
     try {
-      const gameRef = ref(db, `games/${invitation.id}`)
+      const gameRef = ref(db, `games/${invitation!.id}`)
 
       await update(gameRef, {
         started: true,
         invitation: 'seen',
       })
-      // Po pomyślnym zaktualizowaniu, możesz nawigować do strony gry
-      router.navigate(`/(game)/[${invitation.id}]`)
+      router.navigate(`/(game)/[${invitation!.id}]` as Href)
     } catch (error) {
       console.error('Błąd podczas dołączania do gry:', error)
-      // Tutaj możesz dodać obsługę błędów, np. wyświetlenie komunikatu dla użytkownika
     }
   }
+
+  const handleGoBack = () => {
+    router.back()
+  }
+
   return (
     <View style={styles.overlay}>
       <UserAvatar size={200} userId={invitation?.creatorId} />
       <Text style={styles.invitatorText}>{creatorName && creatorName}</Text>
       <Text style={styles.invitationText}>Zaprasza do gry!</Text>
       <View style={styles.buttonsContainer}>
-        <Button theme='red' text='Anuluj' onPress={() => router.back()} />
+        <Button theme='red' text='Anuluj' onPress={handleGoBack} />
         <Button text='Akceptuj' onPress={handleJoinGame} />
       </View>
     </View>

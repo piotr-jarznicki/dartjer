@@ -1,7 +1,7 @@
 import { SafeAreaView, StyleSheet, ScrollView, Pressable } from 'react-native'
 import { Text, View } from 'react-native'
 import BackButton from '@/components/BackButton'
-import UserIcon from '../../assets/icons/xxx.svg'
+import UserIcon from '../../assets/icons/user.svg'
 import SettingsIcon from '../../assets/icons/settings.svg'
 import Switch from '@/components/Switch'
 import { useEffect, useState } from 'react'
@@ -13,27 +13,36 @@ import { useGame } from '@/contexts/GameContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import TileBackgroundIcon from '../../assets/icons/tile-background.svg'
 import ResponseLoading from '@/components/ResponseLoading'
-import { db } from '../_layout'
+// import { db } from '../_layout'
 import { ref, onValue, off } from 'firebase/database'
-import { router } from 'expo-router'
+import { Href, router } from 'expo-router'
 import UserAvatar from '@/components/UserAvatar'
+import { db } from '@/services/firebase/config'
+
+export interface GameSettings {
+  gameType: 'single' | 'multiplayer'
+  scoringType: 'best' | 'firstTo'
+  gameFormat: 'legs' | 'sets'
+  gameLength: string
+  startingScore: string
+}
 
 export default function CreateGameScreen() {
-  const [modalVisible, setModalVisible] = useState(false)
-  const [gameSettings, setGameSettings] = useState({
+  const [modalVisible, setModalVisible] = useState<boolean>(false)
+  const [gameSettings, setGameSettings] = useState<GameSettings>({
     gameType: 'single',
     scoringType: 'best',
     gameFormat: 'legs',
     gameLength: '3',
     startingScore: '501',
   })
-  const [showLoading, setShowLoading] = useState(false)
+  const [showLoading, setShowLoading] = useState<boolean>(false)
   const { userData } = useUserData()
   const { game, removePlayer, createGame } = useGame()
   const [gameKey, setGameKey] = useState('')
-  const [gameStarted, setGameStarted] = useState(false)
+  const [gameStarted, setGameStarted] = useState<boolean>(false)
 
-  const handleSettingChange = (setting, value) => {
+  const handleSettingChange = (setting: keyof GameSettings, value: string) => {
     setGameSettings((prevSettings) => ({
       ...prevSettings,
       [setting]: value,
@@ -45,13 +54,14 @@ export default function CreateGameScreen() {
   }
 
   const handleCreateGame = async () => {
+    // @ts-ignore
     const gameKey = await createGame(gameSettings)
     setGameKey(gameKey)
     setShowLoading(true)
     listenForGameStart(gameKey)
   }
 
-  const listenForGameStart = (gameKey) => {
+  const listenForGameStart = (gameKey: string) => {
     const gameRef = ref(db, `games/${gameKey}`)
 
     onValue(gameRef, (snapshot) => {
@@ -59,14 +69,13 @@ export default function CreateGameScreen() {
       if (gameData && gameData.started) {
         setGameStarted(true)
         setShowLoading(false)
-        router.navigate(`/(game)/[${gameKey}]`)
+        router.navigate(`/(game)/[${gameKey}]` as Href)
       }
     })
   }
 
   useEffect(() => {
     return () => {
-      // Czyszczenie nasłuchiwania przy odmontowaniu komponentu
       const gameRef = ref(db, `games/${gameKey}`)
       off(gameRef)
     }
@@ -280,9 +289,8 @@ const styles = StyleSheet.create({
   },
   scrollViewContent: {
     flexGrow: 1,
-    // paddingHorizontal: 20,
     marginTop: 20,
-    paddingBottom: 20, // Dodane, aby zapewnić miejsce na dole
+    paddingBottom: 20,
   },
   subtitleText: {
     color: '#FFF',
@@ -347,7 +355,6 @@ const styles = StyleSheet.create({
     borderRadius: 15,
     fontFamily: 'Benton-SansBold',
     marginVertical: 5,
-    // fontWeight: 'bold',
   },
   gradient: {
     borderRadius: 22,
@@ -372,7 +379,6 @@ const styles = StyleSheet.create({
     color: '#FFFFFF',
     fontSize: 16,
     fontFamily: 'BentonSansMedium',
-    // fontWeight: 'bold',
   },
   createGameButton: {
     width: '100%',

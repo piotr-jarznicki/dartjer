@@ -3,12 +3,12 @@ import BackButton from '@/components/BackButton'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { ref, onValue, update, get, remove } from 'firebase/database'
-import { db } from '../_layout'
 import NumericKeyboard from '@/components/NumericKeyboard'
 import { useAuth } from '@/contexts/AuthContext'
 import LegResultNotification from '@/components/LegResultNotification'
 import ThrowsPopup from '@/components/ThrowsPopup'
 import MatchResultNotification from '@/components/MatchResultNotification'
+import { db } from '@/services/firebase/config'
 
 export default function GameScreen() {
   const [gameData, setGameData] = useState(null)

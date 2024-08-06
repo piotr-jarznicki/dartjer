@@ -8,7 +8,6 @@ export default function GameLayout() {
       }}
     >
       <Stack.Screen name='index' />
-      <Stack.Screen name='game' />
       <Stack.Screen name='invitation' />
     </Stack>
   )

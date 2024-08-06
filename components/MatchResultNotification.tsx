@@ -3,38 +3,50 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { router } from 'expo-router'
 import { ref, get, update } from 'firebase/database'
 import { db } from '@/app/_layout'
+import { Game, Player } from '@/types'
 
-const MatchResultNotification = ({ message, onClose, gameId }) => {
-  const [gameStats, setGameStats] = useState(null)
+interface MatchResultNotificationProps {
+  message: string
+  onClose: () => void
+  gameId: string
+}
+
+interface GameStats {
+  averages: number[]
+  bestLeg: (number | string)[]
+  players: Player[]
+}
+
+type GameStatsState = GameStats | null
+
+const MatchResultNotification = ({
+  message,
+  onClose,
+  gameId,
+}: MatchResultNotificationProps) => {
+  const [gameStats, setGameStats] = useState<GameStatsState | null>(null)
 
   useEffect(() => {
     const fetchGameStats = async () => {
       const gameRef = ref(db, `games/${gameId}`)
       const snapshot = await get(gameRef)
       if (snapshot.exists()) {
-        const gameData = snapshot.val()
+        const gameData = snapshot.val() as Game | null
 
-        // Oblicz najlepszy leg dla każdego gracza (tylko wygrane legi)
-        const bestLeg = gameData.players.map((player, index) => {
+        if (!gameData) {
+          return
+        }
+
+        const bestLeg = gameData.players.map((_, index) => {
           const playerLegs = gameData.throwsHistory[index]
           const wonLegs = gameData.legs[index]
           const wonLegsThrows = playerLegs.slice(0, wonLegs)
           return wonLegsThrows.length > 0 ? Math.min(...wonLegsThrows) : '-'
         })
 
-        // Znajdź najwyższy checkout dla każdego gracza
-        const highestCheckouts = gameData.checkouts.map((playerCheckouts) =>
-          playerCheckouts.length > 0 ? Math.max(...playerCheckouts) : 0,
-        )
-
-        // Znajdź najwyższy checkout w całej grze
-        const overallHighestCheckout = Math.max(...highestCheckouts)
-
         setGameStats({
           averages: gameData.averages,
           bestLeg,
-          highestCheckouts,
-          overallHighestCheckout,
           players: gameData.players,
         })
       }
@@ -51,17 +63,15 @@ const MatchResultNotification = ({ message, onClose, gameId }) => {
   }
 
   if (!gameStats) {
-    return null // lub jakiś komponent ładowania
+    return null
   }
 
   return (
     <View style={styles.container}>
       <View style={styles.content}>
         <Text style={styles.message}>{message}</Text>
-
         <View style={styles.statsContainer}>
           <Text style={styles.statsTitle}>Statystyki meczu:</Text>
-
           {gameStats.players.map((player, index) => (
             <View key={index} style={styles.playerStats}>
               <Text style={styles.playerName}>{player.nickname}:</Text>

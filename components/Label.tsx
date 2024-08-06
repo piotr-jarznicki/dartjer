@@ -1,6 +1,5 @@
-import { LinearGradient } from 'expo-linear-gradient'
 import React from 'react'
-import { Text, StyleSheet, Pressable, View } from 'react-native'
+import { Text, StyleSheet, View } from 'react-native'
 
 interface Button {
   text: string
@@ -21,14 +20,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 80,
-    // width: 100,
     maxWidth: 200,
     paddingHorizontal: 20,
     height: 47,
     overflow: 'hidden',
   },
   background: {
-    ...StyleSheet.absoluteFillObject,
     backgroundColor: '#FEAD1D',
     opacity: 0.1,
   },

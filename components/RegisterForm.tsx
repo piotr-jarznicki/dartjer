@@ -1,5 +1,3 @@
-// @ts-nocheck
-
 import {
   Alert,
   SafeAreaView,
@@ -12,10 +10,10 @@ import { useState } from 'react'
 import Button from '@/components/Button'
 import CustomLink from '@/components/Link'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
-import { auth, db } from '@/app/_layout'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import { router } from 'expo-router'
+import { Href, router } from 'expo-router'
 import { ref, set } from 'firebase/database'
+import { auth, db } from '@/services/firebase/config'
 
 interface FormErrors {
   nickname?: string
@@ -73,7 +71,7 @@ export default function RegisterForm() {
               setPassword('')
               setNickname('')
               setErrors({})
-              router.navigate('(auth)')
+              router.navigate('(auth)' as Href)
               Alert.alert(
                 'Sukces',
                 'Rejestracja przebiegła pomyślnie, możesz się zalogować',

@@ -4,9 +4,9 @@ import BackButton from '@/components/BackButton'
 import { Href, router } from 'expo-router'
 import { signOut } from 'firebase/auth'
 import Button from '@/components/Button'
-import { auth } from './_layout'
 import ProfilePhotoUploader from '@/components/ProfilePhotoUploader'
 import UserAvatar from '@/components/UserAvatar'
+import { auth } from '@/services/firebase/config'
 
 // TODO: Implement ProfileScreen
 
@@ -34,11 +34,9 @@ export default function ProfileScreen() {
 const styles = StyleSheet.create({
   container: {
     flex: 1,
-    // alignItems: 'center',
     backgroundColor: '#0D0D0D',
     width: '100%',
     height: '100%',
-    // justifyContent: 'center',
   },
   heading: {
     color: '#FFF',

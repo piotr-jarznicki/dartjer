@@ -1,4 +1,4 @@
-import { router, SplashScreen, Stack } from 'expo-router'
+import { Href, router, SplashScreen, Stack } from 'expo-router'
 import { initializeApp } from 'firebase/app'
 import { initializeAuth, getReactNativePersistence } from 'firebase/auth'
 import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage'
@@ -21,19 +21,8 @@ interface AppLayoutProps {
 }
 
 function AppLayout({ children }: AppLayoutProps) {
-  return (
-    <>
-      <View style={{ flex: 1 }}>{children}</View>
-    </>
-  )
+  return <View style={{ flex: 1 }}>{children}</View>
 }
-
-const app = initializeApp(firebaseConfig)
-export const auth = initializeAuth(app, {
-  persistence: getReactNativePersistence(ReactNativeAsyncStorage),
-})
-
-export const db = getDatabase()
 
 export default function RootLayout() {
   const [loaded, error] = useFonts({
@@ -79,13 +68,13 @@ function RootLayoutContent() {
     if (isLoading || !user) return
 
     if (invitation) {
-      router.navigate('/(game)/invitation')
+      router.navigate('/(game)/invitation' as Href)
     } else {
       const unfinishedGame = userGames.find(
         (game) => game.finished === false && game.invitation === 'seen',
       )
       if (unfinishedGame) {
-        router.navigate(`/(game)/[${unfinishedGame.id}]`)
+        router.navigate(`/(game)/[${unfinishedGame.id}]` as Href)
       } else {
         const justEndedGame = userGames.find(
           (game) => game.finished === true && game.gameJustEnded === true,

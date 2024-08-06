@@ -1,3 +1,5 @@
+// @ts-nocheck
+
 export const findDartFinishes = (points) => {
   // Sprawdzenie "bogey numbers"
   const bogeyNumbers = [159, 162, 163, 165, 166, 168, 169]

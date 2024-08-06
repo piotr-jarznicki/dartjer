@@ -12,19 +12,15 @@ import { ref, onValue } from 'firebase/database'
 import Label from './Label'
 import BackButton from './BackButton'
 import { getAuth } from 'firebase/auth'
-import { db } from '@/app/_layout'
 import SolidButton from './SolidButton'
 import { useGame } from '@/contexts/GameContext'
 import UserAvatar from './UserAvatar'
+import { User } from '@/types'
+import { db } from '@/services/firebase/config'
 
 interface PlayersModalProps {
   setModalVisible: (value: boolean) => void
   modalVisible: boolean
-}
-
-interface User {
-  id: string
-  nickname: string
 }
 
 const PlayersModal = ({ setModalVisible, modalVisible }: PlayersModalProps) => {

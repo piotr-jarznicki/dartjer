@@ -6,15 +6,15 @@ import {
   Platform,
   Text,
 } from 'react-native'
-import { Link, useSegments, usePathname } from 'expo-router'
+import { Link, useSegments, usePathname, Href } from 'expo-router'
 import ProfileIcon from '@/assets/icons/profile-icon.svg'
-import HomeIcon from '@/assets/icons/home-icon2.svg'
+import HomeIcon from '@/assets/icons/home-icon.svg'
 import GamesIcon from '@/assets/icons/games.svg'
 import StatsIcon from '@/assets/icons/stats.svg'
-
+import { SvgProps } from 'react-native-svg'
 interface MenuLinkProps {
   href: string
-  Icon: React.FC
+  Icon: React.FC<SvgProps>
   text?: string
   isActive: boolean
 }
@@ -62,11 +62,10 @@ const Menu = () => {
 const MenuLink = ({ href, Icon, text, isActive }: MenuLinkProps) => (
   <Link
     style={[styles.item, isActive && styles.activeItem]}
-    href={href}
+    href={href as Href}
     asChild
   >
     <TouchableOpacity>
-      {/* @ts-ignore */}
       <Icon width={24} height={24} fill={isActive ? '#FFFFFF' : '#A0A0A0'} />
       {isActive && text && <Text style={styles.activeMenuText}>{text}</Text>}
     </TouchableOpacity>
