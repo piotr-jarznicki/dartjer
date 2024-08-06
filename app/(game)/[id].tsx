@@ -9,6 +9,8 @@ import LegResultNotification from '@/components/LegResultNotification'
 import ThrowsPopup from '@/components/ThrowsPopup'
 import MatchResultNotification from '@/components/MatchResultNotification'
 import { db } from '@/services/firebase/config'
+import PlayerTile from '@/components/game/PlayerTile'
+import LegsScore from '@/components/game/LegsScore'
 
 export default function GameScreen() {
   const [gameData, setGameData] = useState(null)
@@ -399,41 +401,17 @@ export default function GameScreen() {
       <View style={styles.innerContainer}>
         <View style={styles.playersTileContainer}>
           {gameData?.players.map((player, index) => (
-            <View
+            <PlayerTile
               key={index}
-              style={[
-                styles.playerTile,
-                currentPlayer === index && styles.activePlayer,
-              ]}
-            >
-              <Text style={styles.playerNickname}>{player.nickname}</Text>
-              <Text style={styles.remainingScoreText}>{scores[index]}</Text>
-              <Text style={styles.throwsText}>
-                Rzuty: <Text style={styles.throwsScore}>{throws[index]}</Text>
-              </Text>
-              <Text style={styles.averageText}>
-                Średnia:{' '}
-                <Text style={styles.averageScore}>
-                  {averages[index].toFixed(2)}
-                </Text>
-              </Text>
-            </View>
+              player={player}
+              isActive={currentPlayer === index}
+              score={scores[index]}
+              throws={throws[index]}
+              average={averages[index]}
+            />
           ))}
         </View>
-        <View style={styles.legsScoreContainer}>
-          <View style={styles.innerLegScoreContainer}>
-            <View>
-              <Text style={styles.subtitleText}>KULE</Text>
-            </View>
-            <Text style={styles.winLegCounter}>{legs[0]}</Text>
-          </View>
-          <View style={styles.innerLegScoreContainer}>
-            <Text style={styles.winLegCounter}>{legs[1]}</Text>
-            <View>
-              <Text style={styles.subtitleText}>KULE</Text>
-            </View>
-          </View>
-        </View>
+        <LegsScore legs={legs} />
         <NumericKeyboard
           onKeyPress={handleKeyPress}
           onSubmit={handleSubmit}
@@ -453,7 +431,7 @@ export default function GameScreen() {
         <MatchResultNotification
           message={matchEndNotification}
           onClose={closeMatchEndNotification}
-          gameId={cleanId}
+          gameId={gameData?.id}
         />
       )}
     </SafeAreaView>
@@ -475,90 +453,10 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
-  subtitleText: {
-    color: '#FFF',
-    fontFamily: 'Inter-Bold',
-    fontSize: 16,
-    letterSpacing: 1,
-    marginTop: 5,
-  },
-  playerTile: {
-    backgroundColor: '#161616',
-    width: '45%',
-    paddingVertical: 20,
-    alignItems: 'center',
-    minHeight: 170,
-    maxHeight: 210,
-    paddingHorizontal: 20,
-    borderRadius: 12,
-    marginVertical: 10,
-    borderColor: '#252525',
-  },
   playersTileContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     gap: 10,
     justifyContent: 'center',
-  },
-  playerNickname: {
-    color: '#FFF',
-    fontFamily: 'Inter-Medium',
-    fontSize: 16,
-    letterSpacing: 1,
-    textAlign: 'center',
-    marginBottom: 10,
-  },
-  legsScoreContainer: {
-    flexDirection: 'row',
-    gap: 10,
-  },
-
-  remainingScoreText: {
-    fontSize: 52,
-    letterSpacing: 0.5,
-    fontFamily: 'Viga-Regular',
-    color: '#FFF',
-  },
-  innerLegScoreContainer: {
-    flexDirection: 'row',
-    alignContent: 'center',
-    alignItems: 'center',
-    gap: 30,
-  },
-  winLegCounter: {
-    color: '#15BE77',
-    fontFamily: 'Viga-Regular',
-    fontSize: 48,
-    letterSpacing: 1,
-    textAlign: 'center',
-    marginHorizontal: 10,
-  },
-  activePlayer: {
-    borderColor: '#15BE77',
-    borderWidth: 2,
-  },
-  throwsText: {
-    color: '#FFF',
-    fontFamily: 'Inter-Regular',
-    fontSize: 14,
-    marginTop: 5,
-  },
-  averageText: {
-    color: '#FFF',
-    fontFamily: 'Inter-Regular',
-    fontSize: 14,
-    marginTop: 5,
-  },
-  averageScore: {
-    color: '#FEAD1D',
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    marginTop: 5,
-  },
-  throwsScore: {
-    color: '#FEAD1D',
-    fontFamily: 'Inter-Bold',
-    fontSize: 14,
-    marginTop: 5,
   },
 })

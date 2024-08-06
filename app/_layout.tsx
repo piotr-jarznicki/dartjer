@@ -1,17 +1,12 @@
-import { Href, router, SplashScreen, Stack } from 'expo-router'
-import { initializeApp } from 'firebase/app'
-import { initializeAuth, getReactNativePersistence } from 'firebase/auth'
-import ReactNativeAsyncStorage from '@react-native-async-storage/async-storage'
-import { firebaseConfig } from '@/services/firebase/config'
+import { Href, router, SplashScreen, Stack, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
-import { useEffect } from 'react'
-import { getDatabase } from 'firebase/database'
+import { useEffect, useState } from 'react'
 import AuthContextProvider, { useAuth } from '@/contexts/AuthContext'
 import { useFonts } from 'expo-font'
 import { useGameInvitations } from '@/hooks/useGameInvitations'
 import { useGetUserGames } from '@/hooks/useGetUserGames'
 import Menu from '@/components/Menu'
-import { View } from 'react-native'
+import { View, ActivityIndicator, StyleSheet } from 'react-native'
 import { GameProvider } from '@/contexts/GameContext'
 
 SplashScreen.preventAutoHideAsync()
@@ -38,13 +33,16 @@ export default function RootLayout() {
     'Inter-ExtraBold': require('../assets/fonts/Inter-ExtraBold.ttf'),
   })
 
+  const [isReady, setIsReady] = useState(false)
+
   useEffect(() => {
     if (loaded || error) {
       SplashScreen.hideAsync()
+      setIsReady(true)
     }
   }, [loaded, error])
 
-  if (!loaded && !error) {
+  if (!isReady) {
     return null
   }
 
@@ -64,34 +62,61 @@ function RootLayoutContent() {
   const { user, isLoading } = useAuth()
   const invitation = useGameInvitations()
   const userGames = useGetUserGames()
+  const [isRedirectDecided, setIsRedirectDecided] = useState(false)
+  const [initialRoute, setInitialRoute] = useState<string | null>(null)
+  const router = useRouter()
+
   useEffect(() => {
     if (isLoading || !user) return
 
-    if (invitation) {
-      router.navigate('/(game)/invitation' as Href)
-    } else {
-      const unfinishedGame = userGames.find(
-        (game) => game.finished === false && game.invitation === 'seen',
-      )
-      if (unfinishedGame) {
-        router.navigate(`/(game)/[${unfinishedGame.id}]` as Href)
+    async function decidePath() {
+      let route: string | null = null
+
+      if (invitation) {
+        route = '/(game)/invitation'
       } else {
-        const justEndedGame = userGames.find(
-          (game) => game.finished === true && game.gameJustEnded === true,
+        const unfinishedGame = userGames.find(
+          (game) => game.finished === false && game.invitation === 'seen',
         )
-        if (justEndedGame) {
-          return
+        if (unfinishedGame) {
+          route = `/(game)/[${unfinishedGame.id}]`
         } else {
-          const createdGame = userGames.find(
-            (game) => game.creatorId === user.uid && !game.started,
+          const justEndedGame = userGames.find(
+            (game) => game.finished === true && game.gameJustEnded === true,
           )
-          if (!createdGame) {
-            router.navigate('/home')
+          if (justEndedGame) {
+            // Handle just ended game scenario
+          } else {
+            const createdGame = userGames.find(
+              (game) => game.creatorId === user!.uid && !game.started,
+            )
+            if (!createdGame) {
+              route = '/home'
+            }
           }
         }
       }
+
+      setInitialRoute(route)
+      setIsRedirectDecided(true)
     }
+
+    decidePath()
   }, [isLoading, user, invitation, userGames])
+
+  useEffect(() => {
+    if (isRedirectDecided && initialRoute) {
+      router.replace(initialRoute as Href<string>)
+    }
+  }, [isRedirectDecided, initialRoute, router])
+
+  if (!isRedirectDecided) {
+    return (
+      <View style={styles.overlay}>
+        <ActivityIndicator size='large' color='#15BE77' />
+      </View>
+    )
+  }
 
   return (
     <>
@@ -100,13 +125,22 @@ function RootLayoutContent() {
           screenOptions={{
             headerShown: false,
           }}
-          initialRouteName='(auth)'
         >
           <Stack.Screen name='(auth)' options={{ headerShown: false }} />
           <Stack.Screen name='home' options={{ headerShown: false }} />
+          <Stack.Screen name='(game)' options={{ headerShown: false }} />
         </Stack>
       </AppLayout>
       <Menu />
     </>
   )
 }
+
+const styles = StyleSheet.create({
+  overlay: {
+    ...StyleSheet.absoluteFillObject,
+    backgroundColor: 'black',
+    justifyContent: 'center',
+    alignItems: 'center',
+  },
+})

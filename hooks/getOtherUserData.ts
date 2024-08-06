@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { ref, onValue, off, DataSnapshot } from 'firebase/database'
-import { db } from '@/app/_layout'
+import { db } from '@/services/firebase/config'
 
 interface UserData {
   id: string

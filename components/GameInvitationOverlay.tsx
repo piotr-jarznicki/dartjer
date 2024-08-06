@@ -5,8 +5,8 @@ import Button from './Button'
 import { getOtherUserData } from '@/hooks/getOtherUserData'
 import { Href, router } from 'expo-router'
 import { ref, update } from 'firebase/database'
-import { db } from '@/app/_layout'
 import UserAvatar from './UserAvatar'
+import { db } from '@/services/firebase/config'
 
 export function GameInvitationOverlay() {
   const invitation = useGameInvitations()

@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
 import { router } from 'expo-router'
 import { ref, get, update } from 'firebase/database'
-import { db } from '@/app/_layout'
 import { Game, Player } from '@/types'
+import { db } from '@/services/firebase/config'
 
 interface MatchResultNotificationProps {
   message: string
