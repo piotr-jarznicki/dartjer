@@ -1,32 +1,106 @@
-import { SafeAreaView, StyleSheet } from 'react-native'
+import React from 'react'
+import {
+  SafeAreaView,
+  StyleSheet,
+  View,
+  ActivityIndicator,
+  ViewStyle,
+  TextStyle,
+  TouchableOpacity,
+} from 'react-native'
 import { Text } from 'react-native'
 import BackButton from '@/components/BackButton'
 import { Href, router } from 'expo-router'
 import { signOut } from 'firebase/auth'
-import Button from '@/components/Button'
 import ProfilePhotoUploader from '@/components/ProfilePhotoUploader'
 import UserAvatar from '@/components/UserAvatar'
 import { auth } from '@/services/firebase/config'
+import { useUserData } from '@/hooks/useUserData'
+import ProfileTargetIcon from '@/assets/icons/profileTarget.svg'
+import ProfileTrophyIcon from '@/assets/icons/profileChampion.svg'
+import LostGameIcon from '@/assets/icons/cancel.svg'
 
-// TODO: Implement ProfileScreen
+interface ButtonProps {
+  text: string
+  onPress: () => void
+  style?: ViewStyle
+  textStyle?: TextStyle
+}
+
+const Button: React.FC<ButtonProps> = ({ text, onPress, style, textStyle }) => {
+  return (
+    <TouchableOpacity style={[styles.button, style]} onPress={onPress}>
+      <Text style={[styles.buttonText, textStyle]}>{text}</Text>
+    </TouchableOpacity>
+  )
+}
 
 export default function ProfileScreen() {
+  const { userData, loading } = useUserData()
+
   const handleLogout = async () => {
     try {
       await signOut(auth)
-      router.navigate('(auth)' as Href)
+      // router.navigate('(auth)' as Href)
     } catch (error: any) {
       console.error('Logout error:', error.code, error.message)
     }
   }
 
+  if (loading) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <ActivityIndicator size='large' color='#FFF' />
+      </SafeAreaView>
+    )
+  }
+
+  if (!userData) {
+    return (
+      <SafeAreaView style={styles.container}>
+        <Text style={styles.errorText}>Nie znaleziono danych użytkownika</Text>
+      </SafeAreaView>
+    )
+  }
+
+  const gamesLost = userData.gamesPlayed - userData.gamesWon
+
   return (
     <SafeAreaView style={styles.container}>
       <BackButton />
-      <Text style={styles.heading}>Nie działa</Text>
-      <ProfilePhotoUploader />
-      {/* <UserAvatar /> */}
-      <Button theme='red' text='Wyloguj' onPress={handleLogout} />
+      <View style={styles.content}>
+        <View style={styles.topSection}>
+          <Text style={styles.heading}>Profil</Text>
+          <UserAvatar />
+          <Text style={styles.nickname}>{userData.nickname}</Text>
+          <View style={styles.statsSection}>
+            <Text style={styles.sectionTitle}>Statystyki</Text>
+            <View style={styles.statsContainer}>
+              <View style={styles.statItem}>
+                <ProfileTargetIcon width={24} height={24} fill={'#545454'} />
+                <Text style={styles.statValue}>{userData.gamesPlayed}</Text>
+                <Text style={styles.statLabel}>Rozegrane</Text>
+              </View>
+              <View style={styles.statItem}>
+                <ProfileTrophyIcon width={24} height={24} />
+                <Text style={styles.statValue}>{userData.gamesWon}</Text>
+                <Text style={styles.statLabel}>Wygrane</Text>
+              </View>
+              <View style={styles.statItem}>
+                <LostGameIcon width={24} height={24} />
+
+                <Text style={styles.statValue}>{gamesLost}</Text>
+                <Text style={styles.statLabel}>Przegrane</Text>
+              </View>
+            </View>
+          </View>
+        </View>
+
+        <View style={styles.bottomSection}>
+          <ProfilePhotoUploader />
+          <Button text='Wyloguj' onPress={handleLogout} />
+        </View>
+      </View>
     </SafeAreaView>
   )
 }
@@ -38,11 +112,84 @@ const styles = StyleSheet.create({
     width: '100%',
     height: '100%',
   },
+  content: {
+    flex: 1,
+    paddingHorizontal: 20,
+  },
+  topSection: {
+    alignItems: 'center',
+  },
   heading: {
     color: '#FFF',
     fontFamily: 'Inter-Bold',
-    fontSize: 60,
+    fontSize: 32,
     letterSpacing: 1,
-    marginTop: 5,
+    marginTop: 20,
+    marginBottom: 30,
+  },
+  nickname: {
+    color: '#FFF',
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 24,
+    marginTop: 10,
+    marginBottom: 20,
+  },
+  errorText: {
+    color: '#F44336',
+    fontFamily: 'Inter-Regular',
+    fontSize: 16,
+    textAlign: 'center',
+    marginTop: 20,
+  },
+  statsSection: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 10,
+    padding: 16,
+    marginVertical: 10,
+    width: '100%',
+  },
+  sectionTitle: {
+    color: '#FFF',
+    fontFamily: 'Inter-Bold',
+    fontSize: 18,
+    marginBottom: 16,
+  },
+  statsContainer: {
+    flexDirection: 'row',
+    justifyContent: 'space-around',
+  },
+  statItem: {
+    alignItems: 'center',
+  },
+  statValue: {
+    color: '#FFF',
+    fontFamily: 'Inter-Bold',
+    fontSize: 24,
+    marginTop: 8,
+  },
+  statLabel: {
+    color: '#B0B0B0',
+    fontFamily: 'Inter-Regular',
+    fontSize: 14,
+    marginTop: 4,
+  },
+  bottomSection: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    marginVertical: 10,
+  },
+  button: {
+    backgroundColor: '#2C2C2C',
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#4A4A4A',
+  },
+  buttonText: {
+    color: '#E0E0E0',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 })

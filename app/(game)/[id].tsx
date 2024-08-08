@@ -2,7 +2,14 @@ import { Alert, SafeAreaView, StyleSheet, Text, View } from 'react-native'
 import BackButton from '@/components/BackButton'
 import { useLocalSearchParams } from 'expo-router'
 import { useEffect, useState } from 'react'
-import { ref, onValue, update, get, remove } from 'firebase/database'
+import {
+  ref,
+  onValue,
+  update,
+  get,
+  remove,
+  serverTimestamp,
+} from 'firebase/database'
 import NumericKeyboard from '@/components/NumericKeyboard'
 import { useAuth } from '@/contexts/AuthContext'
 import LegResultNotification from '@/components/LegResultNotification'
@@ -32,6 +39,7 @@ export default function GameScreen() {
   const [scoresHistory, setScoresHistory] = useState([[], []])
   const [matchEndNotification, setMatchEndNotification] = useState(null)
   const [checkouts, setCheckouts] = useState([[], []])
+  const [throwHistory, setThrowHistory] = useState({})
 
   useEffect(() => {
     const gameRef = ref(db, `games/${cleanId}`)
@@ -50,6 +58,7 @@ export default function GameScreen() {
             throwsHistory: [[], []],
             scoresHistory: [[], []],
             checkouts: [[], []],
+            throwHistory: {},
           })
           setLegStarter(randomStarter)
           setCurrentPlayer(randomStarter)
@@ -58,6 +67,7 @@ export default function GameScreen() {
           setAverages([0, 0])
           setThrowsHistory([[], []])
           setScoresHistory([[], []])
+          setThrowHistory({})
         } else {
           setLegStarter(data.legStarter)
           setCurrentPlayer(
@@ -70,6 +80,7 @@ export default function GameScreen() {
           setAverages(data.averages || [0, 0])
           setThrowsHistory(data.throwsHistory || [[], []])
           setScoresHistory(data.scoresHistory || [[], []])
+          setThrowHistory(data.throwHistory || {})
         }
       }
     }
@@ -94,6 +105,7 @@ export default function GameScreen() {
         setThrowsHistory(data.throwsHistory || [[], []])
         setScoresHistory(data.scoresHistory || [[], []])
         setCheckouts(data.checkouts || [[], []])
+        setThrowHistory(data.throwHistory || {})
 
         if (data.finished) {
           if (data.notification) {
@@ -153,16 +165,30 @@ export default function GameScreen() {
     let newThrows = [...throws]
     let newTotalScores = [...totalScores]
     let newAverages = [...averages]
-    let newThrowsHistory = throwsHistory.map((arr) => [...arr])
-    let newScoresHistory = scoresHistory.map((arr) => [...arr])
+    let newThrowsHistory = throwsHistory.map((arr) =>
+      Array.isArray(arr) ? [...arr] : [],
+    )
+    let newScoresHistory = scoresHistory.map((arr) =>
+      Array.isArray(arr) ? [...arr] : [],
+    )
+    let newThrowHistory = JSON.parse(JSON.stringify(throwHistory))
 
-    if (!newThrowsHistory[0]) newThrowsHistory[0] = []
-    if (!newThrowsHistory[1]) newThrowsHistory[1] = []
-    if (!newScoresHistory[0]) newScoresHistory[0] = []
-    if (!newScoresHistory[1]) newScoresHistory[1] = []
+    const currentPlayerId = gameData.players[currentPlayer].id
+    const currentLeg = newLegs[0] + newLegs[1] // Total number of completed legs
+
+    if (!newThrowHistory[currentPlayerId]) {
+      newThrowHistory[currentPlayerId] = {}
+    }
+    if (!newThrowHistory[currentPlayerId][currentLeg]) {
+      newThrowHistory[currentPlayerId][currentLeg] = []
+    }
 
     newThrows[currentPlayer] += 3
     newTotalScores[currentPlayer] += score
+    newThrowHistory[currentPlayerId][currentLeg].push({
+      score: score,
+      timestamp: Date.now(),
+    })
 
     if (newScores[currentPlayer] === 0) {
       setTempGameState({
@@ -174,15 +200,23 @@ export default function GameScreen() {
         newAverages,
         newThrowsHistory,
         newScoresHistory,
+        newThrowHistory,
       })
       setShowThrowsPopup(true)
     } else {
-      if (newThrowsHistory[currentPlayer].length <= newLegs[currentPlayer]) {
+      if (!Array.isArray(newThrowsHistory[currentPlayer])) {
+        newThrowsHistory[currentPlayer] = []
+      }
+      if (!Array.isArray(newScoresHistory[currentPlayer])) {
+        newScoresHistory[currentPlayer] = []
+      }
+
+      if (newThrowsHistory[currentPlayer].length <= currentLeg) {
         newThrowsHistory[currentPlayer].push(3)
         newScoresHistory[currentPlayer].push(score)
       } else {
-        newThrowsHistory[currentPlayer][newLegs[currentPlayer]] += 3
-        newScoresHistory[currentPlayer][newLegs[currentPlayer]] += score
+        newThrowsHistory[currentPlayer][currentLeg] += 3
+        newScoresHistory[currentPlayer][currentLeg] += score
       }
 
       const totalThrowsAllLegs = newThrowsHistory[currentPlayer].reduce(
@@ -200,8 +234,13 @@ export default function GameScreen() {
         newScores[currentPlayer] += score
         newThrows[currentPlayer] -= 3
         newTotalScores[currentPlayer] -= score
-        newThrowsHistory[currentPlayer][newLegs[currentPlayer]] -= 3
-        newScoresHistory[currentPlayer][newLegs[currentPlayer]] -= score
+        if (newThrowsHistory[currentPlayer][currentLeg] !== undefined) {
+          newThrowsHistory[currentPlayer][currentLeg] -= 3
+        }
+        if (newScoresHistory[currentPlayer][currentLeg] !== undefined) {
+          newScoresHistory[currentPlayer][currentLeg] -= score
+        }
+        newThrowHistory[currentPlayerId][currentLeg].pop()
       }
 
       updateGameState({
@@ -212,6 +251,7 @@ export default function GameScreen() {
         averages: newAverages,
         throwsHistory: newThrowsHistory,
         scoresHistory: newScoresHistory,
+        throwHistory: newThrowHistory,
       })
     }
 
@@ -227,18 +267,34 @@ export default function GameScreen() {
       newAverages,
       newThrowsHistory,
       newScoresHistory,
+      newThrowHistory,
     } = tempGameState
+
+    const currentPlayerId = gameData.players[currentPlayer].id
+    const currentLeg = newLegs[0] + newLegs[1] // Total number of completed legs
 
     const totalThrows = newThrows[currentPlayer] - (3 - selectedThrows)
 
-    if (newThrowsHistory[currentPlayer].length <= newLegs[currentPlayer]) {
+    if (!newThrowHistory[currentPlayerId][currentLeg]) {
+      newThrowHistory[currentPlayerId][currentLeg] = []
+    }
+    const lastThrow =
+      newThrowHistory[currentPlayerId][currentLeg][
+        newThrowHistory[currentPlayerId][currentLeg].length - 1
+      ]
+    if (lastThrow) {
+      lastThrow.finalThrow = true
+      lastThrow.actualThrows = selectedThrows
+    }
+
+    if (newThrowsHistory[currentPlayer].length <= currentLeg) {
       newThrowsHistory[currentPlayer].push(totalThrows)
       newScoresHistory[currentPlayer].push(
         gameData.startingScore - newScores[currentPlayer],
       )
     } else {
-      newThrowsHistory[currentPlayer][newLegs[currentPlayer]] = totalThrows
-      newScoresHistory[currentPlayer][newLegs[currentPlayer]] =
+      newThrowsHistory[currentPlayer][currentLeg] = totalThrows
+      newScoresHistory[currentPlayer][currentLeg] =
         gameData.startingScore - newScores[currentPlayer]
     }
 
@@ -254,7 +310,7 @@ export default function GameScreen() {
 
     newLegs[currentPlayer]++
 
-    const checkout = gameData.startingScore
+    const checkout = gameData.startingScore - newScores[currentPlayer]
 
     let newCheckouts = [...checkouts]
     if (!newCheckouts[currentPlayer]) {
@@ -264,7 +320,7 @@ export default function GameScreen() {
 
     const isGameFinished = newLegs[currentPlayer] >= gameData.gameLength
 
-    let updatedCurrentPlayer, newLegStarter
+    let updatedCurrentPlayer, newLegStarter, winner, finishedAt
 
     if (!isGameFinished) {
       newScores[0] = gameData.startingScore
@@ -274,9 +330,23 @@ export default function GameScreen() {
 
       newThrows[0] = 0
       newThrows[1] = 0
+
+      // Initialize the next leg for both players
+      const nextLeg = currentLeg + 1
+      gameData.players.forEach((player) => {
+        if (!newThrowHistory[player.id]) {
+          newThrowHistory[player.id] = {}
+        }
+        newThrowHistory[player.id][nextLeg] = []
+      })
     } else {
       updatedCurrentPlayer = currentPlayer
       newLegStarter = legStarter
+      winner = {
+        id: currentPlayerId,
+        nickname: gameData.players[currentPlayer].nickname,
+      }
+      finishedAt = serverTimestamp() // Add end date
     }
 
     const winnerNickname = gameData.players[currentPlayer].nickname
@@ -285,7 +355,7 @@ export default function GameScreen() {
     let winnerMessage, loserMessage
 
     if (isGameFinished) {
-      winnerMessage = `Gratulacje! Wygrałeś całą grę! `
+      winnerMessage = `Gratulacje! Wygrałeś całą grę!`
       loserMessage = `Koniec gry! ${winnerNickname} wygrał`
     } else {
       winnerMessage = `Rozjebałeś w ${totalThrows} rzutach`
@@ -317,14 +387,42 @@ export default function GameScreen() {
       throwsHistory: newThrowsHistory,
       scoresHistory: newScoresHistory,
       checkouts: newCheckouts,
+      throwHistory: newThrowHistory,
     }
 
     if (isGameFinished) {
       newGameState.finished = true
       newGameState.gameJustEnded = true
+      newGameState.winner = winner
+      newGameState.finishedAt = finishedAt // Add end date to game state
     }
 
     updateGameState(newGameState)
+
+    if (isGameFinished) {
+      // Update the game result in the database
+      update(ref(db, `games/${cleanId}`), {
+        winner: winner,
+        finishedAt: finishedAt, // Add end date to database
+      })
+
+      // Update players' statistics
+      gameData.players.forEach((player, index) => {
+        const playerRef = ref(db, `users/${player.id}`)
+        get(playerRef).then((snapshot) => {
+          if (snapshot.exists()) {
+            const userData = snapshot.val()
+            const gamesPlayed = (userData.gamesPlayed || 0) + 1
+            const gamesWon =
+              (userData.gamesWon || 0) + (index === currentPlayer ? 1 : 0)
+            update(playerRef, {
+              gamesPlayed: gamesPlayed,
+              gamesWon: gamesWon,
+            })
+          }
+        })
+      })
+    }
 
     Object.entries(notifications).forEach(([playerId, notificationData]) => {
       update(ref(db, `games/${cleanId}`), {

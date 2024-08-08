@@ -65,6 +65,8 @@ export default function RegisterForm() {
           set(ref(db, 'users/' + user.uid), {
             nickname: nickname,
             id: user.uid,
+            gamesPlayed: 0,
+            gamesWon: 0,
           })
             .then(() => {
               setEmail('')

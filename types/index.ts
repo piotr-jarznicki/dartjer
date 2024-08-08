@@ -9,6 +9,9 @@ export interface User {
   nickname: string
   id: string
   notifications: Notification[]
+  profilePhoto: string
+  gamesPlayed: number
+  gamesWon: number
 }
 
 export interface Player {
@@ -43,6 +46,8 @@ export interface Game {
   id: string
   createdAt: number | null | object
   invitation: 'not-seen' | 'seen'
+  finishedAt: number | null
+  winner?: Player
 }
 
 export type GameInvitation = Game | null

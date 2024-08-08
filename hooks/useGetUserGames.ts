@@ -1,6 +1,5 @@
 import { useState, useEffect } from 'react'
 import { ref, onValue, off } from 'firebase/database'
-// import { db } from '@/app/_layout'
 import { useAuth } from '@/contexts/AuthContext'
 import { Game } from '@/types'
 import { db } from '@/services/firebase/config'
@@ -24,7 +23,7 @@ export const useGetUserGames = () => {
 
       const filteredGames = Object.entries(games)
         .filter(([_, game]) =>
-          game.players.some((player) => player.id === user.uid),
+          game.players.some((player) => player.id === user?.uid),
         )
         .map(([id, game]) => ({ ...game, id } as Game))
 

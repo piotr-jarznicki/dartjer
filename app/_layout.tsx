@@ -25,6 +25,7 @@ export default function RootLayout() {
     BentonSansRegular: require('../assets/fonts/BentonSansRegular.otf'),
     BentonSansMedium: require('../assets/fonts/BentonSansMedium.otf'),
     'Benton-SansBold': require('../assets/fonts/Benton-SansBold.otf'),
+    'Benton-SansBook': require('../assets/fonts/BentonSans Book.otf'),
     'Viga-Regular': require('../assets/fonts/Viga-Regular.ttf'),
     'Inter-Regular': require('../assets/fonts/Inter-Regular.ttf'),
     'Inter-Medium': require('../assets/fonts/Inter-Medium.ttf'),
@@ -67,11 +68,13 @@ function RootLayoutContent() {
   const router = useRouter()
 
   useEffect(() => {
-    if (isLoading || !user) return
+    if (isLoading) return
 
     async function decidePath() {
       let route: string | null = null
-
+      if (user === null) {
+        route = '/(auth)'
+      }
       if (invitation) {
         route = '/(game)/invitation'
       } else {
@@ -106,9 +109,13 @@ function RootLayoutContent() {
 
   useEffect(() => {
     if (isRedirectDecided && initialRoute) {
-      router.replace(initialRoute as Href<string>)
+      if (!user && initialRoute !== '/(auth)') {
+        router.replace('/(auth)' as Href<string>)
+      } else {
+        router.replace(initialRoute as Href<string>)
+      }
     }
-  }, [isRedirectDecided, initialRoute, router])
+  }, [isRedirectDecided, initialRoute, router, user])
 
   if (!isRedirectDecided) {
     return (

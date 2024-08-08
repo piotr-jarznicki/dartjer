@@ -1,5 +1,5 @@
 import React, { useState } from 'react'
-import { View, Button, Image, StyleSheet } from 'react-native'
+import { View, TouchableOpacity, StyleSheet, Text } from 'react-native'
 import * as ImagePicker from 'expo-image-picker'
 import { getStorage, ref, uploadBytes, getDownloadURL } from 'firebase/storage'
 import { ref as dbRef, set } from 'firebase/database'
@@ -7,7 +7,7 @@ import { useAuth } from '@/contexts/AuthContext'
 import { db } from '@/services/firebase/config'
 
 const ProfilePhotoUploader = () => {
-  const [image, setImage] = useState('')
+  const [uploading, setUploading] = useState(false)
   const { user } = useAuth()
 
   const pickImage = async () => {
@@ -19,12 +19,12 @@ const ProfilePhotoUploader = () => {
     })
 
     if (!result.canceled) {
-      setImage(result.assets[0].uri)
       await uploadImage(result.assets[0].uri)
     }
   }
 
   const uploadImage = async (uri: string) => {
+    setUploading(true)
     const response = await fetch(uri)
     const blob = await response.blob()
 
@@ -38,26 +38,42 @@ const ProfilePhotoUploader = () => {
       console.log('Zdjęcie zostało przesłane i zapisane w bazie danych')
     } catch (error) {
       console.error('Błąd podczas przesyłania zdjęcia:', error)
+    } finally {
+      setUploading(false)
     }
   }
 
   return (
     <View style={styles.container}>
-      {image && <Image source={{ uri: image }} style={styles.image} />}
-      <Button title='Wybierz zdjęcie profilowe' onPress={pickImage} />
+      <TouchableOpacity
+        onPress={pickImage}
+        style={styles.button}
+        disabled={uploading}
+      >
+        <Text style={styles.buttonText}>
+          {uploading ? 'Przesyłanie...' : 'Zmień zdjęcie'}
+        </Text>
+      </TouchableOpacity>
     </View>
   )
 }
 
 const styles = StyleSheet.create({
   container: {
-    marginTop: 20,
+    alignItems: 'center',
   },
-  image: {
-    width: 200,
-    height: 200,
-    borderRadius: 100,
-    marginBottom: 20,
+  button: {
+    backgroundColor: '#2C2C2C',
+    paddingVertical: 20,
+    paddingHorizontal: 16,
+    borderRadius: 12,
+    borderWidth: 1,
+    borderColor: '#4A4A4A',
+  },
+  buttonText: {
+    color: '#E0E0E0',
+    fontSize: 14,
+    fontWeight: 'bold',
   },
 })
 

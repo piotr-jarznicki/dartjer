@@ -11,6 +11,8 @@ import ProfileIcon from '@/assets/icons/profile-icon.svg'
 import HomeIcon from '@/assets/icons/home-icon.svg'
 import GamesIcon from '@/assets/icons/games.svg'
 import StatsIcon from '@/assets/icons/stats.svg'
+import GamesList from '@/assets/icons/games-list.svg'
+
 import { SvgProps } from 'react-native-svg'
 interface MenuLinkProps {
   href: string
@@ -23,7 +25,11 @@ const Menu = () => {
   const segments = useSegments()
   const pathname = usePathname()
 
-  if (segments[0] === '(auth)' || segments[0] === '(game)') {
+  if (
+    segments[0] === '(auth)' ||
+    segments[0] === '(game)' ||
+    segments[0] === '[gamePreviewId]'
+  ) {
     return null
   }
 
@@ -42,6 +48,12 @@ const Menu = () => {
         Icon={ProfileIcon}
         text='Profil'
         isActive={isActive('/profile')}
+      />
+      <MenuLink
+        href='/games'
+        Icon={GamesList}
+        text='Lista gier'
+        isActive={isActive('/games')}
       />
       <MenuLink
         href='(game)'

@@ -2,14 +2,10 @@ import { useState, useEffect } from 'react'
 import { ref, onValue, off } from 'firebase/database'
 import { useAuth } from '@/contexts/AuthContext'
 import { db } from '@/services/firebase/config'
-
-interface UserData {
-  nickname: string
-  id: string
-}
+import { User } from '@/types'
 
 export const useUserData = () => {
-  const [userData, setUserData] = useState<UserData | null>(null)
+  const [userData, setUserData] = useState<User | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
   const { user } = useAuth()
