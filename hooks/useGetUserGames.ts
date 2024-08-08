@@ -23,7 +23,7 @@ export const useGetUserGames = () => {
 
       const filteredGames = Object.entries(games)
         .filter(([_, game]) =>
-          game.players.some((player) => player.id === user?.uid),
+          game.players.some((player) => player.id === user.uid),
         )
         .map(([id, game]) => ({ ...game, id } as Game))
 

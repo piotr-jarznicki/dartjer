@@ -80,6 +80,9 @@ export default function CreateGameScreen() {
     }
   }, [])
 
+  const isStartButtonDisabled =
+    !game || !game.players || game.players.length !== 2
+
   return (
     <SafeAreaView style={styles.createGameScreen}>
       <BackButton />
@@ -260,10 +263,21 @@ export default function CreateGameScreen() {
             </View>
 
             <Pressable
-              style={styles.createGameButton}
+              style={[
+                styles.createGameButton,
+                isStartButtonDisabled && styles.disabledButton,
+              ]}
               onPress={handleCreateGame}
+              disabled={isStartButtonDisabled}
             >
-              <Text style={styles.createGameButtonText}>Zaczynaj</Text>
+              <Text
+                style={[
+                  styles.createGameButtonText,
+                  isStartButtonDisabled && styles.disabledButtonText,
+                ]}
+              >
+                Zaczynaj
+              </Text>
             </Pressable>
           </LinearGradient>
           {<ResponseLoading visible={showLoading && !gameStarted} />}
@@ -393,5 +407,11 @@ const styles = StyleSheet.create({
     fontSize: 18,
     letterSpacing: 0.5,
     fontFamily: 'BentonSansMedium',
+  },
+  disabledButton: {
+    backgroundColor: '#CCCCCC',
+  },
+  disabledButtonText: {
+    color: '#666666',
   },
 })

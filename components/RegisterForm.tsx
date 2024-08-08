@@ -73,10 +73,9 @@ export default function RegisterForm() {
               setPassword('')
               setNickname('')
               setErrors({})
-              router.navigate('(auth)' as Href)
               Alert.alert(
                 'Sukces',
-                'Rejestracja przebiegła pomyślnie, możesz się zalogować',
+                'Rejestracja przebiegła pomyślnie, zostałeś automatycznie zalogowany',
               )
             })
             .catch((error) => {

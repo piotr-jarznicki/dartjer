@@ -20,6 +20,7 @@ import ProfileTargetIcon from '@/assets/icons/profileTarget.svg'
 import ProfileTrophyIcon from '@/assets/icons/profileChampion.svg'
 import LostGameIcon from '@/assets/icons/cancel.svg'
 import AverageScoreIcon from '@/assets/icons/dart.svg'
+import { Href, router } from 'expo-router'
 
 interface ButtonProps {
   text: string
@@ -43,6 +44,7 @@ export default function ProfileScreen() {
   const handleLogout = async () => {
     try {
       await signOut(auth)
+      router.navigate('/(auth)' as Href)
     } catch (error: any) {
       console.error('Logout error:', error.code, error.message)
     }

@@ -30,7 +30,7 @@ export function GameInvitationOverlay() {
         started: true,
         invitation: 'seen',
       })
-      router.navigate(`/(game)/[${invitation!.id}]` as Href)
+      router.navigate(`/(main)/(game)/[${invitation!.id}]` as Href)
     } catch (error) {
       console.error('Błąd podczas dołączania do gry:', error)
     }

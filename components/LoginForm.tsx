@@ -4,7 +4,7 @@ import AuthenticationButton from '@/components/AuthenticationButton'
 import CustomLink from '@/components/Link'
 import Button from '@/components/Button'
 import { signInWithEmailAndPassword } from 'firebase/auth'
-import { router } from 'expo-router'
+import { Href, router } from 'expo-router'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { auth } from '@/services/firebase/config'
 
@@ -38,7 +38,7 @@ export default function LoginForm() {
           credentials.password,
         )
         setCredentials({ email: '', password: '' })
-        router.navigate('/(main)/home')
+        router.navigate('/(main)/home' as Href)
       } catch (error: any) {
         console.error('Login error:', error.code, error.message)
         setErrors({

@@ -1,7 +1,15 @@
-import { Alert, SafeAreaView, StyleSheet, Text, View } from 'react-native'
+import {
+  ActivityIndicator,
+  Alert,
+  Platform,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  View,
+} from 'react-native'
 import BackButton from '@/components/BackButton'
 import { useLocalSearchParams } from 'expo-router'
-import { useEffect, useState } from 'react'
+import React, { useCallback, useEffect, useState } from 'react'
 import {
   ref,
   onValue,
@@ -19,6 +27,11 @@ import { db } from '@/services/firebase/config'
 import PlayerTile from '@/components/game/PlayerTile'
 import LegsScore from '@/components/game/LegsScore'
 
+const LoadingScreen = () => (
+  <View style={styles.loadingContainer}>
+    <ActivityIndicator size='large' color='#15BE77' />
+  </View>
+)
 export default function GameScreen() {
   const [gameData, setGameData] = useState(null)
   const { id } = useLocalSearchParams()
@@ -40,7 +53,7 @@ export default function GameScreen() {
   const [matchEndNotification, setMatchEndNotification] = useState(null)
   const [checkouts, setCheckouts] = useState([[], []])
   const [throwHistory, setThrowHistory] = useState({})
-
+  const [isLoading, setIsLoading] = useState(true)
   useEffect(() => {
     const gameRef = ref(db, `games/${cleanId}`)
 
@@ -83,6 +96,7 @@ export default function GameScreen() {
           setThrowHistory(data.throwHistory || {})
         }
       }
+      setIsLoading(false)
     }
 
     initializeGame()
@@ -133,6 +147,14 @@ export default function GameScreen() {
     update(gameRef, newState)
   }
 
+  const isCurrentUserActive = useCallback(() => {
+    if (!gameData || !user) return false
+    const playerIndex = gameData.players.findIndex(
+      (player) => player.id === user.uid,
+    )
+    return playerIndex === currentPlayer
+  }, [gameData, user, currentPlayer])
+
   const handleKeyPress = (key) => {
     if (isCurrentUserActive() && input.length < 3) {
       setInput(input + key)
@@ -145,7 +167,7 @@ export default function GameScreen() {
     }
   }
 
-  const handleSubmit = () => {
+  const handleSubmit = useCallback(() => {
     if (!isCurrentUserActive()) {
       Alert.alert('Błąd', 'To nie jest twoja kolej!')
       return
@@ -256,7 +278,18 @@ export default function GameScreen() {
     }
 
     setInput('')
-  }
+  }, [
+    isCurrentUserActive,
+    input,
+    scores,
+    legs,
+    throws,
+    totalScores,
+    averages,
+    throwsHistory,
+    scoresHistory,
+    throwHistory,
+  ])
 
   const handleThrowsSelection = (selectedThrows) => {
     const {
@@ -442,14 +475,6 @@ export default function GameScreen() {
     }
   }
 
-  const isCurrentUserActive = () => {
-    if (!gameData || !user) return false
-    const playerIndex = gameData.players.findIndex(
-      (player) => player.id === user.uid,
-    )
-    return playerIndex === currentPlayer
-  }
-
   const closeNotification = () => {
     setNotification(null)
   }
@@ -491,6 +516,10 @@ export default function GameScreen() {
         },
       ],
     )
+  }
+
+  if (isLoading) {
+    return <LoadingScreen />
   }
 
   return (
@@ -556,5 +585,11 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     gap: 10,
     justifyContent: 'center',
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#0D0D0D',
   },
 })

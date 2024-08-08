@@ -1,15 +1,14 @@
-import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router'
+import { Href, SplashScreen, Stack, useRouter } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import AuthContextProvider, { useAuth } from '@/contexts/AuthContext'
 import { useFonts } from 'expo-font'
-import Menu from '@/components/Menu'
 import { View, ActivityIndicator, StyleSheet } from 'react-native'
-import { GameProvider } from '@/contexts/GameContext'
+
+SplashScreen.preventAutoHideAsync()
 
 function useProtectedRoute() {
   const { user, isLoading } = useAuth()
-  const segments = useSegments()
   const router = useRouter()
   const [isReady, setIsReady] = useState(false)
 
@@ -20,21 +19,18 @@ function useProtectedRoute() {
   }, [isLoading])
 
   useEffect(() => {
+    console.log('PRZEKIEROWANIE')
     if (!isReady) return
 
-    const inAuthGroup = segments[0] === '(auth)'
-
-    if (!user && !inAuthGroup) {
-      router.navigate('/(auth)')
-    } else if (user && inAuthGroup) {
-      router.navigate('/(main)/home')
+    if (!user) {
+      router.navigate('/(auth)' as Href)
+    } else {
+      router.navigate('/(main)/home' as Href)
     }
-  }, [user, isReady, segments])
+  }, [user, isReady])
 
   return isReady
 }
-
-SplashScreen.preventAutoHideAsync()
 
 interface AppLayoutProps {
   children: React.ReactNode
@@ -77,9 +73,7 @@ export default function RootLayout() {
     <>
       <StatusBar style='light' />
       <AuthContextProvider>
-        <GameProvider>
-          <RootLayoutContent />
-        </GameProvider>
+        <RootLayoutContent />
       </AuthContextProvider>
     </>
   )
@@ -108,7 +102,6 @@ function RootLayoutContent() {
           <Stack.Screen name='(main)' options={{ headerShown: false }} />
         </Stack>
       </AppLayout>
-      <Menu />
     </>
   )
 }

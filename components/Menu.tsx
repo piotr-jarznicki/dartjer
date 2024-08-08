@@ -26,8 +26,8 @@ const Menu = () => {
   const pathname = usePathname()
 
   if (
-    segments[0] === '(auth)' ||
-    segments[0] === '(game)' ||
+    // @ts-ignore
+    (segments.includes('(main)') && segments.includes('(game)')) ||
     // @ts-ignore
     segments[1] === '[gamePreviewId]'
   ) {
