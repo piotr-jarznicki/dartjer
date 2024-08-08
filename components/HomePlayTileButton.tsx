@@ -1,8 +1,8 @@
 import { StyleSheet } from 'react-native'
 import { View } from 'react-native'
 import { Href, router } from 'expo-router'
-import TargetIcon from '../assets/icons/target.svg'
-import TileBackground from '../assets/icons/tile-background.svg'
+import TargetIcon from '@/assets/icons/target.svg'
+import TileBackground from '@/assets/icons/tile-background.svg'
 import { LinearGradient } from 'expo-linear-gradient'
 import SolidButton from '@/components/SolidButton'
 

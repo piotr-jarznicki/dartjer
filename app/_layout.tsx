@@ -1,13 +1,38 @@
-import { Href, router, SplashScreen, Stack, useRouter } from 'expo-router'
+import { SplashScreen, Stack, useRouter, useSegments } from 'expo-router'
 import { StatusBar } from 'expo-status-bar'
 import { useEffect, useState } from 'react'
 import AuthContextProvider, { useAuth } from '@/contexts/AuthContext'
 import { useFonts } from 'expo-font'
-import { useGameInvitations } from '@/hooks/useGameInvitations'
-import { useGetUserGames } from '@/hooks/useGetUserGames'
 import Menu from '@/components/Menu'
 import { View, ActivityIndicator, StyleSheet } from 'react-native'
 import { GameProvider } from '@/contexts/GameContext'
+
+function useProtectedRoute() {
+  const { user, isLoading } = useAuth()
+  const segments = useSegments()
+  const router = useRouter()
+  const [isReady, setIsReady] = useState(false)
+
+  useEffect(() => {
+    if (!isLoading) {
+      setIsReady(true)
+    }
+  }, [isLoading])
+
+  useEffect(() => {
+    if (!isReady) return
+
+    const inAuthGroup = segments[0] === '(auth)'
+
+    if (!user && !inAuthGroup) {
+      router.navigate('/(auth)')
+    } else if (user && inAuthGroup) {
+      router.navigate('/(main)/home')
+    }
+  }, [user, isReady, segments])
+
+  return isReady
+}
 
 SplashScreen.preventAutoHideAsync()
 
@@ -47,6 +72,7 @@ export default function RootLayout() {
     return null
   }
 
+  // TODO: Transfer GameProvider to the MainLayout
   return (
     <>
       <StatusBar style='light' />
@@ -60,64 +86,9 @@ export default function RootLayout() {
 }
 
 function RootLayoutContent() {
-  const { user, isLoading } = useAuth()
-  const invitation = useGameInvitations()
-  const userGames = useGetUserGames()
-  const [isRedirectDecided, setIsRedirectDecided] = useState(false)
-  const [initialRoute, setInitialRoute] = useState<string | null>(null)
-  const router = useRouter()
+  const isReady = useProtectedRoute()
 
-  useEffect(() => {
-    if (isLoading) return
-
-    async function decidePath() {
-      let route: string | null = null
-      if (user === null) {
-        route = '/(auth)'
-      }
-      if (invitation) {
-        route = '/(game)/invitation'
-      } else {
-        const unfinishedGame = userGames.find(
-          (game) => game.finished === false && game.invitation === 'seen',
-        )
-        if (unfinishedGame) {
-          route = `/(game)/[${unfinishedGame.id}]`
-        } else {
-          const justEndedGame = userGames.find(
-            (game) => game.finished === true && game.gameJustEnded === true,
-          )
-          if (justEndedGame) {
-            // Handle just ended game scenario
-          } else {
-            const createdGame = userGames.find(
-              (game) => game.creatorId === user!.uid && !game.started,
-            )
-            if (!createdGame) {
-              route = '/home'
-            }
-          }
-        }
-      }
-
-      setInitialRoute(route)
-      setIsRedirectDecided(true)
-    }
-
-    decidePath()
-  }, [isLoading, user, invitation, userGames])
-
-  useEffect(() => {
-    if (isRedirectDecided && initialRoute) {
-      if (!user && initialRoute !== '/(auth)') {
-        router.replace('/(auth)' as Href<string>)
-      } else {
-        router.replace(initialRoute as Href<string>)
-      }
-    }
-  }, [isRedirectDecided, initialRoute, router, user])
-
-  if (!isRedirectDecided) {
+  if (!isReady) {
     return (
       <View style={styles.overlay}>
         <ActivityIndicator size='large' color='#15BE77' />
@@ -134,8 +105,7 @@ function RootLayoutContent() {
           }}
         >
           <Stack.Screen name='(auth)' options={{ headerShown: false }} />
-          <Stack.Screen name='home' options={{ headerShown: false }} />
-          <Stack.Screen name='(game)' options={{ headerShown: false }} />
+          <Stack.Screen name='(main)' options={{ headerShown: false }} />
         </Stack>
       </AppLayout>
       <Menu />

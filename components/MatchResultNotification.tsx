@@ -59,7 +59,7 @@ const MatchResultNotification = ({
     onClose()
     const gameRef = ref(db, `games/${gameId}`)
     update(gameRef, { gameJustEnded: false })
-    router.replace('/home')
+    router.navigate('/home')
   }
 
   if (!gameStats) {

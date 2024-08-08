@@ -38,7 +38,7 @@ export default function LoginForm() {
           credentials.password,
         )
         setCredentials({ email: '', password: '' })
-        router.navigate('/home')
+        router.navigate('/(main)/home')
       } catch (error: any) {
         console.error('Login error:', error.code, error.message)
         setErrors({

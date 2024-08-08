@@ -28,7 +28,8 @@ const Menu = () => {
   if (
     segments[0] === '(auth)' ||
     segments[0] === '(game)' ||
-    segments[0] === '[gamePreviewId]'
+    // @ts-ignore
+    segments[1] === '[gamePreviewId]'
   ) {
     return null
   }

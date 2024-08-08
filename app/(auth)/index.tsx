@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native'
 import { Text, View } from 'react-native'
 import { AppTitle } from '@/components/AppTitle'
-import AppIcon from '../../assets/icons/app-icon.svg'
+import AppIcon from '@/assets/icons/app-icon.svg'
 import LoginForm from '@/components/LoginForm'
 
 export default function LoginScreen() {

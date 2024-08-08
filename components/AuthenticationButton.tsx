@@ -1,7 +1,7 @@
 import React from 'react'
 import { Text, StyleSheet, Pressable } from 'react-native'
-import GoogleIcon from '../assets/icons/google.svg'
-import FacebookIcon from '../assets/icons/facebook.svg'
+import GoogleIcon from '@/assets/icons/google.svg'
+import FacebookIcon from '@/assets/icons/facebook.svg'
 
 interface AuthenticationButtonProps {
   text: string

@@ -1,7 +1,7 @@
 import { StyleSheet } from 'react-native'
 import { Text, View } from 'react-native'
 import { useUserData } from '@/hooks/useUserData'
-import NotificationIcon from '../assets/icons/notification.svg'
+import NotificationIcon from '@/assets/icons/notification.svg'
 
 const HomeGreeting = () => {
   const { userData } = useUserData()

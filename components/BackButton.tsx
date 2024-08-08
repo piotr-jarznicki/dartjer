@@ -1,7 +1,7 @@
 import { router } from 'expo-router'
 import React from 'react'
 import { StyleSheet, Pressable, ViewStyle } from 'react-native'
-import BackIcon from '../assets/icons/back.svg'
+import BackIcon from '@/assets/icons/back.svg'
 
 interface BackButton {
   onPress?: () => void

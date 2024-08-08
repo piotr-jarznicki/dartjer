@@ -19,7 +19,7 @@ import { usePlayerAverageScore } from '@/hooks/usePlayerAverageScore'
 import ProfileTargetIcon from '@/assets/icons/profileTarget.svg'
 import ProfileTrophyIcon from '@/assets/icons/profileChampion.svg'
 import LostGameIcon from '@/assets/icons/cancel.svg'
-import AverageScoreIcon from '@/assets/icons/dart.svg' // Załóżmy, że mamy taką ikonę
+import AverageScoreIcon from '@/assets/icons/dart.svg'
 
 interface ButtonProps {
   text: string

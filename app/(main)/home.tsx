@@ -8,8 +8,6 @@ import { getAuth } from 'firebase/auth'
 import { router } from 'expo-router'
 
 export default function HomeScreen() {
-  const auth = getAuth()
-
   const handleSeeMorePress = () => {
     router.navigate('/games')
   }
@@ -26,7 +24,7 @@ export default function HomeScreen() {
               <Text style={styles.seeMoreText}>Zobacz więcej</Text>
             </TouchableOpacity>
           </View>
-          {auth.currentUser ? <GamesCarousel /> : null}
+          <GamesCarousel />
         </View>
       </View>
     </SafeAreaView>
