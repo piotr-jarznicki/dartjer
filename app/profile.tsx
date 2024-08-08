@@ -10,15 +10,16 @@ import {
 } from 'react-native'
 import { Text } from 'react-native'
 import BackButton from '@/components/BackButton'
-import { Href, router } from 'expo-router'
 import { signOut } from 'firebase/auth'
 import ProfilePhotoUploader from '@/components/ProfilePhotoUploader'
 import UserAvatar from '@/components/UserAvatar'
 import { auth } from '@/services/firebase/config'
 import { useUserData } from '@/hooks/useUserData'
+import { usePlayerAverageScore } from '@/hooks/usePlayerAverageScore'
 import ProfileTargetIcon from '@/assets/icons/profileTarget.svg'
 import ProfileTrophyIcon from '@/assets/icons/profileChampion.svg'
 import LostGameIcon from '@/assets/icons/cancel.svg'
+import AverageScoreIcon from '@/assets/icons/dart.svg' // Załóżmy, że mamy taką ikonę
 
 interface ButtonProps {
   text: string
@@ -37,11 +38,11 @@ const Button: React.FC<ButtonProps> = ({ text, onPress, style, textStyle }) => {
 
 export default function ProfileScreen() {
   const { userData, loading } = useUserData()
+  const averageScore = usePlayerAverageScore()
 
   const handleLogout = async () => {
     try {
       await signOut(auth)
-      // router.navigate('(auth)' as Href)
     } catch (error: any) {
       console.error('Logout error:', error.code, error.message)
     }
@@ -73,6 +74,14 @@ export default function ProfileScreen() {
           <Text style={styles.heading}>Profil</Text>
           <UserAvatar />
           <Text style={styles.nickname}>{userData.nickname}</Text>
+          <View style={styles.averageScoreSection}>
+            <AverageScoreIcon width={40} height={40} fill={'white'} />
+            <View style={styles.averageScoreTextContainer}>
+              <Text style={styles.averageScoreValue}>
+                {averageScore !== null ? averageScore : 'N/A'}
+              </Text>
+            </View>
+          </View>
           <View style={styles.statsSection}>
             <Text style={styles.sectionTitle}>Statystyki</Text>
             <View style={styles.statsContainer}>
@@ -88,7 +97,6 @@ export default function ProfileScreen() {
               </View>
               <View style={styles.statItem}>
                 <LostGameIcon width={24} height={24} />
-
                 <Text style={styles.statValue}>{gamesLost}</Text>
                 <Text style={styles.statLabel}>Przegrane</Text>
               </View>
@@ -133,6 +141,13 @@ const styles = StyleSheet.create({
     fontSize: 24,
     marginTop: 10,
     marginBottom: 20,
+  },
+
+  averageScoreText: {
+    color: '#FFD700',
+    fontFamily: 'Inter-Bold',
+    fontSize: 20,
+    marginLeft: 10,
   },
   errorText: {
     color: '#F44336',
@@ -191,5 +206,34 @@ const styles = StyleSheet.create({
     color: '#E0E0E0',
     fontSize: 14,
     fontWeight: 'bold',
+  },
+  averageScoreSection: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    marginBottom: 20,
+    backgroundColor: '#1E1E1E',
+    padding: 16,
+    paddingHorizontal: 30,
+    borderRadius: 15,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.25,
+    shadowRadius: 3.84,
+    elevation: 5,
+  },
+  averageScoreTextContainer: {
+    marginLeft: 16,
+    alignItems: 'flex-start',
+  },
+  averageScoreLabel: {
+    fontFamily: 'Inter-Medium',
+    fontSize: 14,
+    marginBottom: 4,
+  },
+  averageScoreValue: {
+    color: 'white',
+    fontFamily: 'Inter-Bold',
+    fontSize: 28,
   },
 })

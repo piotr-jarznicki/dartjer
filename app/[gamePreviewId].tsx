@@ -9,12 +9,28 @@ import {
 } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useGameData } from '@/hooks/useGameData'
-import BackButton from '@/components/BackButton'
+import { convertTimestampToPolishDate } from '@/helpers/convertToPolishTime'
 
 const getScoreColor = (score: number) => {
   if (score >= 140) return '#FEAD1D'
   if (score >= 100) return '#53E88B'
   return '#e0e0e0'
+}
+
+const getHighestCheckout = (playerThrows: any) => {
+  let highestCheckout = 0
+  // @ts-ignore
+  Object.values(playerThrows).forEach((leg: any[]) => {
+    const lastThrow = leg[leg.length - 1]
+    if (
+      lastThrow &&
+      lastThrow.finalThrow &&
+      lastThrow.score > highestCheckout
+    ) {
+      highestCheckout = lastThrow.score
+    }
+  })
+  return highestCheckout
 }
 
 export default function GamePreviewScreen() {
@@ -32,6 +48,10 @@ export default function GamePreviewScreen() {
   if (!gameData) {
     return <Text style={styles.errorText}>Nie znaleziono danych gry.</Text>
   }
+
+  const highestCheckouts = gameData.players.map((player) =>
+    getHighestCheckout(gameData.throwHistory[player.id]),
+  )
 
   return (
     <View style={styles.container}>
@@ -61,18 +81,25 @@ export default function GamePreviewScreen() {
             Długość gry:{' '}
             <Text style={styles.highlight}>{gameData.gameLength} legów</Text>
           </Text>
+          <Text style={styles.text}>
+            Data rozpoczęcia:{' '}
+            <Text style={styles.highlight}>
+              {convertTimestampToPolishDate(gameData.createdAt as number, true)}
+            </Text>
+          </Text>
+          <Text style={styles.text}>
+            Data zakończenia:{' '}
+            <Text style={styles.highlight}>
+              {convertTimestampToPolishDate(
+                gameData.finishedAt as number,
+                true,
+              )}
+            </Text>
+          </Text>
           {gameData.winner && (
             <Text style={styles.text}>
               Zwycięzca:{' '}
               <Text style={styles.highlight}>{gameData.winner.nickname}</Text>
-            </Text>
-          )}
-          {gameData.endDate && (
-            <Text style={styles.text}>
-              Data zakończenia:{' '}
-              <Text style={styles.highlight}>
-                {new Date(gameData.endDate).toLocaleString()}
-              </Text>
             </Text>
           )}
         </View>
@@ -85,7 +112,11 @@ export default function GamePreviewScreen() {
               <Text style={styles.highlight}>{gameData.scores[index]}</Text>{' '}
               (Legi:{' '}
               <Text style={styles.highlight}>{gameData.legs[index]}</Text>,
-              Średnia:{' '}
+              Najwyższy Checkout:{' '}
+              <Text style={styles.highlight}>
+                {highestCheckouts[index] || 'Brak'}
+              </Text>
+              , Średnia:{' '}
               <Text style={styles.highlight}>
                 {gameData.averages[index].toFixed(2)}
               </Text>
@@ -105,7 +136,7 @@ export default function GamePreviewScreen() {
                     <Text style={styles.legTitle}>Leg {parseInt(leg) + 1}</Text>
                     <View style={styles.table}>
                       <View style={styles.tableHeader}>
-                        <Text style={styles.tableHeaderCell}>Rzut</Text>
+                        <Text style={styles.tableHeaderCell}>Kolejka</Text>
                         <Text style={styles.tableHeaderCell}>Wynik</Text>
                         <Text style={styles.tableHeaderCell}>Detale</Text>
                       </View>

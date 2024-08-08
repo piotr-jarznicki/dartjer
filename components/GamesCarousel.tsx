@@ -17,12 +17,14 @@ import ContentLoader, { Rect, Circle } from 'react-content-loader/native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Href, router } from 'expo-router'
 
+// Renders last 6 finished games in a horizontal carousel
+
 const { width } = Dimensions.get('window')
 const ITEM_WIDTH = width * 0.38
 const ITEM_SPACING = 15
 
 const getOpponentData = (currentUserId: string, game: Game) => {
-  return game.players.find((player) => player.id !== currentUserId)
+  return game.players.find((player) => player?.id !== currentUserId)
 }
 
 interface GameItemProps {
@@ -60,7 +62,7 @@ const GameItem = ({ item, currentUserId }: GameItemProps) => {
     )
   }
 
-  const isWinner = item!.winner!.id === currentUserId
+  const isWinner = item!.winner?.id === currentUserId
   const gradientColors = isWinner
     ? ['#15BE77', '#15BE7700']
     : ['#FF4B4B', '#FF4B4B00']
@@ -98,6 +100,11 @@ const GamesCarousel = () => {
   const userGames = useGetUserGames()
   const { user } = useAuth()
 
+  const finishedGames = userGames
+    .filter((game) => game.finished === true)
+    .sort((a, b) => (b.finishedAt as number) - (a.finishedAt as number))
+    .slice(0, 6)
+
   const renderItem = ({ item, index }: { item: Game; index: number }) => (
     <View style={index === 0 && styles.firstItem}>
       <GameItem item={item} currentUserId={user?.uid!} />
@@ -106,7 +113,7 @@ const GamesCarousel = () => {
 
   return (
     <FlatList
-      data={userGames}
+      data={finishedGames}
       renderItem={renderItem}
       keyExtractor={(item) => item.id}
       horizontal

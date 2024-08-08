@@ -1,10 +1,11 @@
 import React from 'react'
 import { View, Text } from 'react-native'
 import { StyleSheet } from 'react-native'
-
+import UserAvatar from '@/components/UserAvatar'
 interface PlayerTileProps {
   player: {
     nickname: string
+    id: string
   }
   isActive: boolean
   score: number
@@ -21,7 +22,16 @@ export default function PlayerTile({
 }: PlayerTileProps) {
   return (
     <View style={[styles.container, isActive && styles.activePlayer]}>
-      <Text style={styles.playerNickname}>{player.nickname}</Text>
+      <View
+        style={{
+          flexDirection: 'row',
+          gap: 15,
+          alignItems: 'center',
+        }}
+      >
+        <UserAvatar size={40} userId={player?.id} />
+        <Text style={styles.playerNickname}>{player.nickname}</Text>
+      </View>
       <Text style={styles.remainingScoreText}>{score}</Text>
       <Text style={styles.throwsText}>
         Rzuty: <Text style={styles.throwsScore}>{throws}</Text>

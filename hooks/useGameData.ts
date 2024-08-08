@@ -2,6 +2,7 @@
 import { useState, useEffect } from 'react'
 import { ref, onValue, off } from 'firebase/database'
 import { db } from '@/services/firebase/config'
+import { Game } from '@/types'
 
 // Hook for fetching specific game data
 
@@ -37,7 +38,7 @@ export type GameData = {
 }
 
 export const useGameData = (gameId: string) => {
-  const [gameData, setGameData] = useState<GameData | null>(null)
+  const [gameData, setGameData] = useState<Game | null>(null)
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState<Error | null>(null)
 

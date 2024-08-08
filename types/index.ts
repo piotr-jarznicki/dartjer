@@ -24,6 +24,13 @@ export interface Invitation {
   creatorId: string
 }
 
+export interface ThrowData {
+  score: number
+  timestamp: number
+  finalThrow?: boolean
+  actualThrows?: number
+}
+
 export interface Game {
   players: Player[]
   startingScore: number
@@ -48,6 +55,11 @@ export interface Game {
   invitation: 'not-seen' | 'seen'
   finishedAt: number | null
   winner?: Player
+  throwHistory: {
+    [playerId: string]: {
+      [leg: string]: ThrowData[]
+    }
+  }
 }
 
 export type GameInvitation = Game | null

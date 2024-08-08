@@ -51,7 +51,7 @@ const ProfilePhotoUploader = () => {
         disabled={uploading}
       >
         <Text style={styles.buttonText}>
-          {uploading ? 'Przesyłanie...' : 'Zmień zdjęcie'}
+          {uploading ? 'Przesyłanie...' : 'Dodaj zdjęcie'}
         </Text>
       </TouchableOpacity>
     </View>
