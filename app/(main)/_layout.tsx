@@ -1,11 +1,9 @@
 import { Href, Stack, useRouter } from 'expo-router'
 import { useEffect, useState } from 'react'
 import { useAuth } from '@/contexts/AuthContext'
-import { useGameInvitations } from '@/hooks/useGameInvitations'
-import { useGetUserGames } from '@/hooks/useGetUserGames'
 import Menu from '@/components/Menu'
 import { ActivityIndicator, StyleSheet, View } from 'react-native'
-import { GameProvider } from '@/contexts/GameContext'
+import { useUserStatus } from '@/hooks/useUserStatus'
 
 interface MainAppLayoutProps {
   children: React.ReactNode
@@ -32,78 +30,43 @@ const MainLayoutContent = () => {
 
 export default function MainLayout() {
   const { user } = useAuth()
-  const invitation = useGameInvitations()
-  const userGames = useGetUserGames()
-  const [isRedirectDecided, setIsRedirectDecided] = useState(false)
+  const userStatus = useUserStatus(user?.uid)
   const router = useRouter()
-
+  const [loading, setLoading] = useState(true)
   useEffect(() => {
-    async function decidePath() {
-      // Sprawdź, czy istnieje rozpoczęta, niezakończona gra z widzianym zaproszeniem
-      const ongoingGame = userGames.find(
-        (game) =>
-          game.started === true &&
-          game.finished === false &&
-          game.invitation === 'seen',
-      )
-
-      if (ongoingGame) {
-        // Jeśli taka gra istnieje, nie rób nic (nie przekierowuj)
-        setIsRedirectDecided(true)
-        return
-      }
-
-      if (invitation) {
-        router.navigate('/(main)/(game)/invitation' as Href)
-      } else {
-        const unfinishedGame = userGames.find(
-          (game) => game.finished === false && game.invitation === 'seen',
-        )
-        if (unfinishedGame) {
-          router.navigate(`/(main)/(game)/${unfinishedGame.id}` as Href)
-        } else {
-          const justEndedGame = userGames.find(
-            (game) => game.finished === true && game.gameJustEnded === true,
-          )
-          if (justEndedGame) {
-            // Handle just ended game scenario
-          } else {
-            const createdGame = userGames.find(
-              (game) => game.creatorId === user?.uid && !game.started,
-            )
-            if (!createdGame) {
-              router.navigate('/(main)/home' as Href)
-            }
-          }
-        }
-      }
-      setIsRedirectDecided(true)
+    if (!user || !userStatus) {
+      setLoading(false)
     }
 
-    decidePath()
-  }, [user, invitation, userGames, router])
+    if (userStatus?.currentGameId) {
+      router.navigate(`/(main)/(game)/${userStatus?.currentGameId}` as Href)
+    } else if (userStatus?.hasNewInvitation) {
+      router.navigate('/(main)/(game)/invitation' as Href)
+    } else if (userStatus?.lastFinishedGameId) {
+      router.navigate(
+        `/(main)/(game)/${userStatus?.lastFinishedGameId}/summary` as Href,
+      )
+    } else {
+      router.navigate('/(main)/home' as Href)
+    }
+    setLoading(false)
+  }, [user, userStatus, router])
 
-  if (!isRedirectDecided) {
+  if (loading) {
     return (
       <View style={styles.overlay}>
-        <ActivityIndicator size='large' color='#15BE77' />
+        <ActivityIndicator size='large' color='white' />
       </View>
     )
   }
 
-  return (
-    <>
-      {/* <GameProvider> */}
-      <MainLayoutContent />
-      {/* </GameProvider> */}
-    </>
-  )
+  return <MainLayoutContent />
 }
 
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'black',
+    backgroundColor: '#252525',
     justifyContent: 'center',
     alignItems: 'center',
   },

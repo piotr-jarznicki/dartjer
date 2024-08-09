@@ -1,52 +1,69 @@
-import React, { useEffect, useState } from 'react'
+import React from 'react'
 import { View, Text, StyleSheet } from 'react-native'
-import { useGameInvitations } from '../hooks/useGameInvitations'
 import Button from './Button'
-import { getOtherUserData } from '@/hooks/getOtherUserData'
 import { Href, router } from 'expo-router'
-import { ref, update } from 'firebase/database'
 import UserAvatar from './UserAvatar'
-import { db } from '@/services/firebase/config'
+import { updateUserStatus } from '@/helpers/updateUserStatus'
+import { useUserData } from '@/hooks/useUserData'
+import { useGameData } from '@/hooks/useGameData'
+import { getOtherUserData } from '@/hooks/getOtherUserData'
 
 export function GameInvitationOverlay() {
-  const invitation = useGameInvitations()
-  const [creatorName, setCreatorName] = useState('')
-  const { userData, loading } = getOtherUserData(invitation?.creatorId)
+  const { userData, loading: userLoading } = useUserData()
+  const { gameData, loading: gameLoading } = useGameData(
+    userData?.userStatus?.gameId as string,
+  )
 
-  useEffect(() => {
-    if (loading) return
-    if (!invitation) return
+  const creatorId = gameData?.creatorId
+  const { userData: creatorData, loading: creatorLoading } =
+    getOtherUserData(creatorId)
 
-    setCreatorName(userData?.nickname as string)
-  }, [loading, userData, invitation])
-
-  if (!invitation && !userData) return null
+  if (
+    userLoading ||
+    gameLoading ||
+    creatorLoading ||
+    !userData?.userStatus?.hasNewInvitation
+  )
+    return null
 
   const handleJoinGame = async () => {
+    console.log('userData', userData)
     try {
-      const gameRef = ref(db, `games/${invitation!.id}`)
-
-      await update(gameRef, {
-        started: true,
-        invitation: 'seen',
+      await updateUserStatus(userData?.id, {
+        hasNewInvitation: false,
+        currentGameId: userData?.userStatus?.gameId,
+        gameId: null,
       })
-      router.navigate(`/(main)/(game)/[${invitation!.id}]` as Href)
+      console.log('creatorId', creatorId)
+      await updateUserStatus(creatorId as string, {
+        hasNewInvitation: false,
+        currentGameId: userData?.userStatus?.gameId,
+        gameId: null,
+      })
     } catch (error) {
       console.error('Błąd podczas dołączania do gry:', error)
     }
   }
 
-  const handleGoBack = () => {
-    router.back()
+  const handleDeclineInvitation = async () => {
+    try {
+      await updateUserStatus(userData.id, {
+        hasNewInvitation: false,
+        gameId: null,
+      })
+      router.navigate('/(main)/home' as Href)
+    } catch (error) {
+      console.error('Błąd podczas odrzucania zaproszenia:', error)
+    }
   }
 
   return (
     <View style={styles.overlay}>
-      <UserAvatar size={200} userId={invitation?.creatorId} />
-      <Text style={styles.invitatorText}>{creatorName && creatorName}</Text>
+      <UserAvatar size={200} userId={creatorId} />
+      <Text style={styles.invitatorText}>{creatorData?.nickname}</Text>
       <Text style={styles.invitationText}>Zaprasza do gry!</Text>
       <View style={styles.buttonsContainer}>
-        <Button theme='red' text='Anuluj' onPress={handleGoBack} />
+        <Button theme='red' text='Odrzuć' onPress={handleDeclineInvitation} />
         <Button text='Akceptuj' onPress={handleJoinGame} />
       </View>
     </View>

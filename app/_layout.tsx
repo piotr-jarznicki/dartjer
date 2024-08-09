@@ -19,7 +19,6 @@ function useProtectedRoute() {
   }, [isLoading])
 
   useEffect(() => {
-    console.log('PRZEKIEROWANIE')
     if (!isReady) return
 
     if (!user) {
@@ -46,7 +45,7 @@ export default function RootLayout() {
     BentonSansRegular: require('../assets/fonts/BentonSansRegular.otf'),
     BentonSansMedium: require('../assets/fonts/BentonSansMedium.otf'),
     'Benton-SansBold': require('../assets/fonts/Benton-SansBold.otf'),
-    'Benton-SansBook': require('../assets/fonts/BentonSans Book.otf'),
+    'BentonSans Book': require('../assets/fonts/BentonSans Book.otf'),
     'Viga-Regular': require('../assets/fonts/Viga-Regular.ttf'),
     'Inter-Regular': require('../assets/fonts/Inter-Regular.ttf'),
     'Inter-Medium': require('../assets/fonts/Inter-Medium.ttf'),
@@ -68,7 +67,6 @@ export default function RootLayout() {
     return null
   }
 
-  // TODO: Transfer GameProvider to the MainLayout
   return (
     <>
       <StatusBar style='light' />
@@ -109,7 +107,7 @@ function RootLayoutContent() {
 const styles = StyleSheet.create({
   overlay: {
     ...StyleSheet.absoluteFillObject,
-    backgroundColor: 'black',
+    backgroundColor: '#252525',
     justifyContent: 'center',
     alignItems: 'center',
   },

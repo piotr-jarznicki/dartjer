@@ -7,6 +7,8 @@ import {
   ViewStyle,
   TextStyle,
   TouchableOpacity,
+  ScrollView,
+  useWindowDimensions,
 } from 'react-native'
 import { Text } from 'react-native'
 import BackButton from '@/components/BackButton'
@@ -40,6 +42,7 @@ const Button: React.FC<ButtonProps> = ({ text, onPress, style, textStyle }) => {
 export default function ProfileScreen() {
   const { userData, loading } = useUserData()
   const averageScore = usePlayerAverageScore()
+  const { height } = useWindowDimensions()
 
   const handleLogout = async () => {
     try {
@@ -71,46 +74,53 @@ export default function ProfileScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <BackButton />
-      <View style={styles.content}>
-        <View style={styles.topSection}>
-          <Text style={styles.heading}>Profil</Text>
-          <UserAvatar />
-          <Text style={styles.nickname}>{userData.nickname}</Text>
-          <View style={styles.averageScoreSection}>
-            <AverageScoreIcon width={40} height={40} fill={'white'} />
-            <View style={styles.averageScoreTextContainer}>
-              <Text style={styles.averageScoreValue}>
-                {averageScore !== null ? averageScore : 'N/A'}
-              </Text>
-            </View>
-          </View>
-          <View style={styles.statsSection}>
-            <Text style={styles.sectionTitle}>Statystyki</Text>
-            <View style={styles.statsContainer}>
-              <View style={styles.statItem}>
-                <ProfileTargetIcon width={24} height={24} fill={'#545454'} />
-                <Text style={styles.statValue}>{userData.gamesPlayed}</Text>
-                <Text style={styles.statLabel}>Rozegrane</Text>
-              </View>
-              <View style={styles.statItem}>
-                <ProfileTrophyIcon width={24} height={24} />
-                <Text style={styles.statValue}>{userData.gamesWon}</Text>
-                <Text style={styles.statLabel}>Wygrane</Text>
-              </View>
-              <View style={styles.statItem}>
-                <LostGameIcon width={24} height={24} />
-                <Text style={styles.statValue}>{gamesLost}</Text>
-                <Text style={styles.statLabel}>Przegrane</Text>
+      <ScrollView
+        contentContainerStyle={[
+          styles.scrollViewContent,
+          { minHeight: height - 100 },
+        ]}
+      >
+        <View style={styles.content}>
+          <View style={styles.topSection}>
+            <Text style={styles.heading}>Profil</Text>
+            <UserAvatar />
+            <Text style={styles.nickname}>{userData.nickname}</Text>
+            <View style={styles.averageScoreSection}>
+              <AverageScoreIcon width={40} height={40} fill={'white'} />
+              <View style={styles.averageScoreTextContainer}>
+                <Text style={styles.averageScoreValue}>
+                  {averageScore !== null ? averageScore : 'N/A'}
+                </Text>
               </View>
             </View>
+            <View style={styles.statsSection}>
+              <Text style={styles.sectionTitle}>Statystyki</Text>
+              <View style={styles.statsContainer}>
+                <View style={styles.statItem}>
+                  <ProfileTargetIcon width={24} height={24} fill={'#545454'} />
+                  <Text style={styles.statValue}>{userData.gamesPlayed}</Text>
+                  <Text style={styles.statLabel}>Rozegrane</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <ProfileTrophyIcon width={24} height={24} />
+                  <Text style={styles.statValue}>{userData.gamesWon}</Text>
+                  <Text style={styles.statLabel}>Wygrane</Text>
+                </View>
+                <View style={styles.statItem}>
+                  <LostGameIcon width={24} height={24} />
+                  <Text style={styles.statValue}>{gamesLost}</Text>
+                  <Text style={styles.statLabel}>Przegrane</Text>
+                </View>
+              </View>
+            </View>
           </View>
-        </View>
 
-        <View style={styles.bottomSection}>
-          <ProfilePhotoUploader />
-          <Button text='Wyloguj' onPress={handleLogout} />
+          <View style={styles.bottomSection}>
+            <ProfilePhotoUploader />
+            <Button text='Wyloguj' onPress={handleLogout} />
+          </View>
         </View>
-      </View>
+      </ScrollView>
     </SafeAreaView>
   )
 }
@@ -119,12 +129,15 @@ const styles = StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: '#0D0D0D',
-    width: '100%',
-    height: '100%',
+  },
+  scrollViewContent: {
+    flexGrow: 1,
+    justifyContent: 'space-between',
   },
   content: {
     flex: 1,
     paddingHorizontal: 20,
+    paddingBottom: 20,
   },
   topSection: {
     alignItems: 'center',
@@ -143,13 +156,6 @@ const styles = StyleSheet.create({
     fontSize: 24,
     marginTop: 10,
     marginBottom: 20,
-  },
-
-  averageScoreText: {
-    color: '#FFD700',
-    fontFamily: 'Inter-Bold',
-    fontSize: 20,
-    marginLeft: 10,
   },
   errorText: {
     color: '#F44336',
@@ -198,16 +204,22 @@ const styles = StyleSheet.create({
   },
   button: {
     backgroundColor: '#2C2C2C',
-    paddingVertical: 20,
-    paddingHorizontal: 16,
-    borderRadius: 12,
+    paddingVertical: 15,
+    paddingHorizontal: 20,
+    borderRadius: 10,
     borderWidth: 1,
     borderColor: '#4A4A4A',
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+    elevation: 3,
   },
   buttonText: {
     color: '#E0E0E0',
-    fontSize: 14,
-    fontWeight: 'bold',
+    fontSize: 16,
+    fontWeight: '600',
+    textAlign: 'center',
   },
   averageScoreSection: {
     flexDirection: 'row',
@@ -227,11 +239,6 @@ const styles = StyleSheet.create({
   averageScoreTextContainer: {
     marginLeft: 16,
     alignItems: 'flex-start',
-  },
-  averageScoreLabel: {
-    fontFamily: 'Inter-Medium',
-    fontSize: 14,
-    marginBottom: 4,
   },
   averageScoreValue: {
     color: 'white',

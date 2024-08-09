@@ -13,10 +13,11 @@ import { useGame } from '@/contexts/GameContext'
 import { LinearGradient } from 'expo-linear-gradient'
 import TileBackgroundIcon from '@/assets/icons/tile-background.svg'
 import ResponseLoading from '@/components/ResponseLoading'
-import { ref, onValue, off } from 'firebase/database'
-import { Href, router } from 'expo-router'
+import { ref, onValue } from 'firebase/database'
 import UserAvatar from '@/components/UserAvatar'
 import { db } from '@/services/firebase/config'
+import { updateUserStatus } from '@/helpers/updateUserStatus'
+import CustomGameLengthControl from '@/components/CustomGameLengthControl'
 
 export interface GameSettings {
   gameType: 'single' | 'multiplayer'
@@ -24,6 +25,7 @@ export interface GameSettings {
   gameFormat: 'legs' | 'sets'
   gameLength: string
   startingScore: string
+  customGameLength?: string
 }
 
 export default function CreateGameScreen() {
@@ -35,11 +37,16 @@ export default function CreateGameScreen() {
     gameLength: '3',
     startingScore: '501',
   })
-  const [showLoading, setShowLoading] = useState<boolean>(false)
   const { userData } = useUserData()
   const { game, removePlayer, createGame } = useGame()
-  const [gameKey, setGameKey] = useState('')
-  const [gameStarted, setGameStarted] = useState<boolean>(false)
+  const [invitedPlayerId, setInvitedPlayerId] = useState<string | null>(null)
+  const [isWaitingForResponse, setIsWaitingForResponse] = useState(false)
+
+  useEffect(() => {
+    if (game && game.players && game.players.length === 2) {
+      setInvitedPlayerId(game.players[1].id)
+    }
+  }, [game])
 
   const handleSettingChange = (setting: keyof GameSettings, value: string) => {
     setGameSettings((prevSettings) => ({
@@ -53,35 +60,94 @@ export default function CreateGameScreen() {
   }
 
   const handleCreateGame = async () => {
-    // @ts-ignore
-    const gameKey = await createGame(gameSettings)
-    setGameKey(gameKey)
-    setShowLoading(true)
-    listenForGameStart(gameKey)
+    if (!game || !game.players || game.players.length < 2) {
+      console.error('Nie można utworzyć gry: brak wystarczającej liczby graczy')
+      return
+    }
+
+    const finalGameSettings = {
+      ...gameSettings,
+      gameLength:
+        gameSettings.gameLength === 'custom'
+          ? gameSettings.customGameLength || '3'
+          : gameSettings.gameLength,
+    }
+
+    try {
+      // @ts-ignore
+      const gameKey = await createGame(finalGameSettings)
+      await updateUserStatus(game.players[1].id, {
+        hasNewInvitation: true,
+        gameId: gameKey,
+      })
+
+      setIsWaitingForResponse(true)
+      listenForGameStart(game.players[1].id, gameKey)
+    } catch (error) {
+      console.error('Błąd podczas tworzenia gry:', error)
+      setIsWaitingForResponse(false)
+    }
   }
 
-  const listenForGameStart = (gameKey: string) => {
-    const gameRef = ref(db, `games/${gameKey}`)
-
-    onValue(gameRef, (snapshot) => {
-      const gameData = snapshot.val()
-      if (gameData && gameData.started) {
-        setGameStarted(true)
-        setShowLoading(false)
-        router.navigate(`/(game)/[${gameKey}]` as Href)
+  const listenForGameStart = (invitedPlayerId: string, gameKey: string) => {
+    const invitedPlayerRef = ref(db, `users/${invitedPlayerId}/userStatus`)
+    console.log(invitedPlayerRef, 'invitedPlayerRef')
+    const unsubscribe = onValue(invitedPlayerRef, (snapshot) => {
+      const invitedPlayerStatus = snapshot.val()
+      console.log(invitedPlayerStatus, 'adsasdasdasd')
+      if (
+        invitedPlayerStatus &&
+        invitedPlayerStatus.currentGameId === gameKey
+      ) {
+        setIsWaitingForResponse(false)
+        unsubscribe()
+      } else if (
+        invitedPlayerStatus &&
+        !invitedPlayerStatus.hasNewInvitation &&
+        !invitedPlayerStatus.currentGameId
+      ) {
+        setIsWaitingForResponse(false)
       }
     })
+
+    return unsubscribe
   }
 
-  useEffect(() => {
-    return () => {
-      const gameRef = ref(db, `games/${gameKey}`)
-      off(gameRef)
-    }
-  }, [])
+  // useEffect(() => {
+  //   let unsubscribe: (() => void) | undefined
+
+  //   if (invitedPlayerId && userData?.userStatus?.currentGameId) {
+  //     unsubscribe = listenForGameStart(
+  //       invitedPlayerId,
+  //       userData.userStatus.currentGameId,
+  //     )
+  //   }
+
+  //   return () => {
+  //     if (unsubscribe) {
+  //       unsubscribe()
+  //     }
+  //   }
+  // }, [invitedPlayerId, userData?.userStatus?.currentGameId])
 
   const isStartButtonDisabled =
     !game || !game.players || game.players.length !== 2
+
+  const increaseGameLength = () => {
+    setGameSettings((prev) => ({
+      ...prev,
+      customGameLength: String(Number(prev.customGameLength || '3') + 1),
+    }))
+  }
+
+  const decreaseGameLength = () => {
+    setGameSettings((prev) => ({
+      ...prev,
+      customGameLength: String(
+        Math.max(1, Number(prev.customGameLength || '3') - 1),
+      ),
+    }))
+  }
 
   return (
     <SafeAreaView style={styles.createGameScreen}>
@@ -164,10 +230,7 @@ export default function CreateGameScreen() {
             </View>
             <View style={{ marginVertical: 10 }}>
               <Switch
-                options={[
-                  { label: 'Legi', value: 'legs' },
-                  { label: 'Sety', value: 'sets' },
-                ]}
+                options={[{ label: 'Legi', value: 'legs' }]}
                 onValueChange={(value) =>
                   handleSettingChange('gameFormat', value)
                 }
@@ -183,11 +246,34 @@ export default function CreateGameScreen() {
                   { label: '10', value: '10' },
                   { label: 'Personalizuj', value: 'custom' },
                 ]}
-                onValueChange={(value) =>
-                  handleSettingChange('gameLength', value)
+                onValueChange={(value) => {
+                  if (value === 'custom') {
+                    setGameSettings((prev) => ({
+                      ...prev,
+                      gameLength: 'custom',
+                      customGameLength: '1',
+                    }))
+                  } else {
+                    setGameSettings((prev) => ({
+                      ...prev,
+                      gameLength: value,
+                      customGameLength: undefined, // Czyścimy customową wartość
+                    }))
+                  }
+                }}
+                value={
+                  ['3', '5', '7', '10'].includes(gameSettings.gameLength)
+                    ? gameSettings.gameLength
+                    : 'custom'
                 }
-                value={gameSettings.gameLength}
               />
+              {gameSettings.gameLength === 'custom' && (
+                <CustomGameLengthControl
+                  gameLength={gameSettings.customGameLength || '3'}
+                  onIncrease={increaseGameLength}
+                  onDecrease={decreaseGameLength}
+                />
+              )}
             </View>
             <View style={{ marginVertical: 10 }}>
               <Switch
@@ -280,7 +366,10 @@ export default function CreateGameScreen() {
               </Text>
             </Pressable>
           </LinearGradient>
-          {<ResponseLoading visible={showLoading && !gameStarted} />}
+          <ResponseLoading
+            message='Czekam na odpowiedź gracza...'
+            visible={isWaitingForResponse}
+          />
         </View>
       </ScrollView>
     </SafeAreaView>

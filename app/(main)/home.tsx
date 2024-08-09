@@ -4,7 +4,6 @@ import { Text, View } from 'react-native'
 import HomePlayTileButton from '@/components/HomePlayTileButton'
 import HomeGreeting from '@/components/HomeGreeting'
 import GamesCarousel from '@/components/GamesCarousel'
-import { getAuth } from 'firebase/auth'
 import { router } from 'expo-router'
 
 export default function HomeScreen() {

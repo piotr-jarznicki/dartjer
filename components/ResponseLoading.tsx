@@ -15,6 +15,7 @@ interface ResponseLoadingProps {
   backgroundColor?: string
   visible: boolean
   timeout?: number
+  message?: string
 }
 
 const ResponseLoading: React.FC<ResponseLoadingProps> = ({
@@ -23,7 +24,8 @@ const ResponseLoading: React.FC<ResponseLoadingProps> = ({
   textStyle = {},
   backgroundColor = 'rgba(22, 22, 22, 0.4)',
   visible,
-  timeout = 30000,
+  timeout = 100000,
+  message = 'Czekam',
 }) => {
   const [isVisible, setIsVisible] = useState(visible)
 
@@ -53,7 +55,7 @@ const ResponseLoading: React.FC<ResponseLoadingProps> = ({
       <View style={[styles.container, { backgroundColor }]}>
         <View style={styles.content}>
           <ActivityIndicator size={size} color={color} />
-          <Text style={[styles.text, textStyle]}>Czekam...</Text>
+          <Text style={[styles.text, textStyle]}>{message}</Text>
         </View>
       </View>
     </Modal>

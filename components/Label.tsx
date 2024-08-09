@@ -20,14 +20,12 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     marginTop: 80,
-    maxWidth: 200,
-    paddingHorizontal: 20,
     height: 47,
     overflow: 'hidden',
   },
   background: {
     backgroundColor: '#FEAD1D',
-    opacity: 0.1,
+    opacity: 0.8,
   },
   text: {
     color: '#FEAD1D',

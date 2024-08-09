@@ -11,7 +11,6 @@ import Button from '@/components/Button'
 import CustomLink from '@/components/Link'
 import { createUserWithEmailAndPassword } from 'firebase/auth'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
-import { Href, router } from 'expo-router'
 import { ref, set } from 'firebase/database'
 import { auth, db } from '@/services/firebase/config'
 
@@ -67,6 +66,12 @@ export default function RegisterForm() {
             id: user.uid,
             gamesPlayed: 0,
             gamesWon: 0,
+            userStatus: {
+              currentGameId: null,
+              lastFinishedGameId: null,
+              hasNewInvitation: null,
+              gameId: null,
+            },
           })
             .then(() => {
               setEmail('')

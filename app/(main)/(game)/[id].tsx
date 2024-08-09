@@ -1,23 +1,14 @@
 import {
   ActivityIndicator,
   Alert,
-  Platform,
   SafeAreaView,
   StyleSheet,
-  Text,
   View,
 } from 'react-native'
 import BackButton from '@/components/BackButton'
 import { useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useState } from 'react'
-import {
-  ref,
-  onValue,
-  update,
-  get,
-  remove,
-  serverTimestamp,
-} from 'firebase/database'
+import { ref, onValue, update, get, serverTimestamp } from 'firebase/database'
 import NumericKeyboard from '@/components/NumericKeyboard'
 import { useAuth } from '@/contexts/AuthContext'
 import LegResultNotification from '@/components/LegResultNotification'
@@ -26,6 +17,7 @@ import MatchResultNotification from '@/components/MatchResultNotification'
 import { db } from '@/services/firebase/config'
 import PlayerTile from '@/components/game/PlayerTile'
 import LegsScore from '@/components/game/LegsScore'
+import { updateUserStatus } from '@/helpers/updateUserStatus'
 
 const LoadingScreen = () => (
   <View style={styles.loadingContainer}>
@@ -51,7 +43,6 @@ export default function GameScreen() {
   const [throwsHistory, setThrowsHistory] = useState([[], []])
   const [scoresHistory, setScoresHistory] = useState([[], []])
   const [matchEndNotification, setMatchEndNotification] = useState(null)
-  const [checkouts, setCheckouts] = useState([[], []])
   const [throwHistory, setThrowHistory] = useState({})
   const [isLoading, setIsLoading] = useState(true)
   useEffect(() => {
@@ -70,7 +61,6 @@ export default function GameScreen() {
             averages: [0, 0],
             throwsHistory: [[], []],
             scoresHistory: [[], []],
-            checkouts: [[], []],
             throwHistory: {},
           })
           setLegStarter(randomStarter)
@@ -118,7 +108,6 @@ export default function GameScreen() {
         setAverages(data.averages || [0, 0])
         setThrowsHistory(data.throwsHistory || [[], []])
         setScoresHistory(data.scoresHistory || [[], []])
-        setCheckouts(data.checkouts || [[], []])
         setThrowHistory(data.throwHistory || {})
 
         if (data.finished) {
@@ -343,14 +332,6 @@ export default function GameScreen() {
 
     newLegs[currentPlayer]++
 
-    const checkout = gameData.startingScore - newScores[currentPlayer]
-
-    let newCheckouts = [...checkouts]
-    if (!newCheckouts[currentPlayer]) {
-      newCheckouts[currentPlayer] = []
-    }
-    newCheckouts[currentPlayer].push(checkout)
-
     const isGameFinished = newLegs[currentPlayer] >= gameData.gameLength
 
     let updatedCurrentPlayer, newLegStarter, winner, finishedAt
@@ -419,7 +400,6 @@ export default function GameScreen() {
       ],
       throwsHistory: newThrowsHistory,
       scoresHistory: newScoresHistory,
-      checkouts: newCheckouts,
       throwHistory: newThrowHistory,
     }
 
@@ -439,7 +419,6 @@ export default function GameScreen() {
         finishedAt: finishedAt, // Add end date to database
       })
 
-      // Update players' statistics
       gameData.players.forEach((player, index) => {
         const playerRef = ref(db, `users/${player.id}`)
         get(playerRef).then((snapshot) => {
@@ -483,21 +462,38 @@ export default function GameScreen() {
     setMatchEndNotification(null)
   }
 
-  const interruptGame = async () => {
-    const gameRef = ref(db, `games/${cleanId}`)
+  const interruptGame = async (cleanId: string, gameData: any) => {
+    try {
+      // Aktualizacja statusu dla obu graczy
+      for (const player of gameData.players) {
+        await updateUserStatus(player.id, {
+          currentGameId: null,
+          lastFinishedGameId: null,
+          hasNewInvitation: false,
+          gameId: null,
+        })
+      }
 
-    await remove(gameRef)
+      // Dodanie powiadomienia o przerwaniu gry
+      const interruptionNotification = {
+        message: 'Gra została przerwana przez jednego z graczy.',
+        isGameEnd: true,
+        gameId: cleanId,
+      }
 
-    const interruptionNotification = {
-      message: 'Gra została przerwana przez jednego z graczy.',
-      isGameEnd: true,
+      for (const player of gameData.players) {
+        const notificationRef = ref(db, `users/${player.id}/notifications`)
+        await update(notificationRef, {
+          gameInterrupted: interruptionNotification,
+        })
+      }
+    } catch (error) {
+      console.error('Błąd podczas przerywania gry:', error)
+      Alert.alert(
+        'Błąd',
+        'Wystąpił problem podczas przerywania gry. Spróbuj ponownie.',
+      )
     }
-
-    gameData.players.forEach((player) => {
-      update(ref(db, `users/${player.id}/notifications`), {
-        gameInterrupted: interruptionNotification,
-      })
-    })
   }
 
   const handleBackPress = () => {
@@ -511,7 +507,7 @@ export default function GameScreen() {
         },
         {
           text: 'Przerwij grę',
-          onPress: interruptGame,
+          onPress: () => interruptGame(cleanId, gameData),
           style: 'destructive',
         },
       ],

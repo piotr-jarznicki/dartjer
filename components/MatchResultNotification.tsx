@@ -1,9 +1,9 @@
 import React, { useEffect, useState } from 'react'
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native'
-import { router } from 'expo-router'
-import { ref, get, update } from 'firebase/database'
+import { ref, get } from 'firebase/database'
 import { Game, Player } from '@/types'
 import { db } from '@/services/firebase/config'
+import { updateUserStatus } from '@/helpers/updateUserStatus'
 
 interface MatchResultNotificationProps {
   message: string
@@ -25,7 +25,8 @@ const MatchResultNotification = ({
   gameId,
 }: MatchResultNotificationProps) => {
   const [gameStats, setGameStats] = useState<GameStatsState | null>(null)
-
+  const [gameData, setGameData] = useState<Game | null>(null)
+  const [loading, setLoading] = useState(false)
   useEffect(() => {
     const fetchGameStats = async () => {
       const gameRef = ref(db, `games/${gameId}`)
@@ -36,6 +37,7 @@ const MatchResultNotification = ({
         if (!gameData) {
           return
         }
+        setGameData(gameData)
 
         const bestLeg = gameData.players.map((_, index) => {
           const playerLegs = gameData.throwsHistory[index]
@@ -55,11 +57,18 @@ const MatchResultNotification = ({
     fetchGameStats()
   }, [gameId])
 
-  const handleGoHome = () => {
+  const handleGoHome = async () => {
+    setLoading(true)
+    for (const player of gameData!.players) {
+      await updateUserStatus(player.id, {
+        currentGameId: null,
+        lastFinishedGameId: null,
+        hasNewInvitation: false,
+        gameId: null,
+      })
+    }
+    setLoading(false)
     onClose()
-    const gameRef = ref(db, `games/${gameId}`)
-    update(gameRef, { gameJustEnded: false })
-    router.navigate('/home')
   }
 
   if (!gameStats) {
@@ -86,7 +95,9 @@ const MatchResultNotification = ({
         </View>
 
         <TouchableOpacity style={styles.button} onPress={handleGoHome}>
-          <Text style={styles.buttonText}>Powrót do strony głównej</Text>
+          <Text style={styles.buttonText}>
+            {loading ? 'Kończę grę...' : 'Powrót do strony głównej'}
+          </Text>
         </TouchableOpacity>
       </View>
     </View>

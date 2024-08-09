@@ -12,6 +12,11 @@ export interface User {
   profilePhoto: string
   gamesPlayed: number
   gamesWon: number
+  userStatus: {
+    gameId: string | null
+    hasNewInvitation: boolean
+    currentGameId: string | null
+  }
 }
 
 export interface Player {
