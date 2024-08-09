@@ -91,10 +91,8 @@ export default function CreateGameScreen() {
 
   const listenForGameStart = (invitedPlayerId: string, gameKey: string) => {
     const invitedPlayerRef = ref(db, `users/${invitedPlayerId}/userStatus`)
-    console.log(invitedPlayerRef, 'invitedPlayerRef')
     const unsubscribe = onValue(invitedPlayerRef, (snapshot) => {
       const invitedPlayerStatus = snapshot.val()
-      console.log(invitedPlayerStatus, 'adsasdasdasd')
       if (
         invitedPlayerStatus &&
         invitedPlayerStatus.currentGameId === gameKey

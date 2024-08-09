@@ -1,7 +1,8 @@
 import React from 'react'
-import { View, Text } from 'react-native'
+import { View, Text, Dimensions } from 'react-native'
 import { StyleSheet } from 'react-native'
 import UserAvatar from '@/components/UserAvatar'
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 interface PlayerTileProps {
   player: {
     nickname: string
@@ -21,7 +22,7 @@ export default function PlayerTile({
   average,
 }: PlayerTileProps) {
   return (
-    <View style={[styles.container, isActive && styles.activePlayer]}>
+    <View style={[styles.playerTile, isActive && styles.activePlayer]}>
       <View
         style={{
           flexDirection: 'row',
@@ -97,5 +98,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Bold',
     fontSize: 14,
     marginTop: 5,
+  },
+  playerTile: {
+    width: '48%',
+    aspectRatio: 1,
+    padding: SCREEN_WIDTH * 0.04,
+    backgroundColor: '#161616',
+    borderRadius: 12,
+    marginBottom: SCREEN_HEIGHT * 0.03,
+    justifyContent: 'space-between',
+    alignItems: 'center',
   },
 })

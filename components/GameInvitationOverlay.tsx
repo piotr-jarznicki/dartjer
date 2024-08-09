@@ -27,14 +27,12 @@ export function GameInvitationOverlay() {
     return null
 
   const handleJoinGame = async () => {
-    console.log('userData', userData)
     try {
       await updateUserStatus(userData?.id, {
         hasNewInvitation: false,
         currentGameId: userData?.userStatus?.gameId,
         gameId: null,
       })
-      console.log('creatorId', creatorId)
       await updateUserStatus(creatorId as string, {
         hasNewInvitation: false,
         currentGameId: userData?.userStatus?.gameId,

@@ -1,4 +1,10 @@
-import { StyleSheet, Text, View, TouchableOpacity } from 'react-native'
+import {
+  StyleSheet,
+  Text,
+  View,
+  TouchableOpacity,
+  Dimensions,
+} from 'react-native'
 
 interface NumericKeyboardProps {
   onKeyPress: (key: string) => void
@@ -7,6 +13,8 @@ interface NumericKeyboardProps {
   input: string
   isDisabled: boolean
 }
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 
 const NumericKeyboard = ({
   onKeyPress,
@@ -58,15 +66,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 10,
   },
-  key: {
-    width: '30%',
-    aspectRatio: 1,
-    justifyContent: 'center',
-    alignItems: 'center',
-    backgroundColor: '#161616',
-    margin: 5,
-    borderRadius: 10,
-  },
+
   greenKey: {
     backgroundColor: '#15BE77',
   },
@@ -75,24 +75,13 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
   },
-  inputContainer: {
-    backgroundColor: '#FFF',
-    padding: 10,
-    borderRadius: 5,
-    marginBottom: 5,
-    width: '90%',
-    alignItems: 'center',
-  },
+
   inputText: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#FFF',
   },
-  keyboardContainer: {
-    width: '100%',
-    alignItems: 'center',
-    marginTop: 10,
-  },
+
   inputTile: {
     backgroundColor: '#161616',
     height: 50,
@@ -107,5 +96,20 @@ const styles = StyleSheet.create({
   },
   disabledKeyText: {
     color: '#999',
+  },
+  keyboardContainer: {
+    width: '100%',
+    aspectRatio: 4 / 4,
+    marginBottom: SCREEN_HEIGHT * 0.06,
+    alignItems: 'center',
+  },
+  key: {
+    width: '30%',
+    aspectRatio: 1,
+    margin: '1.5%',
+    borderRadius: SCREEN_WIDTH * 0.02,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#161616',
   },
 })

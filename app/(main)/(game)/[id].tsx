@@ -1,9 +1,10 @@
 import {
+  SafeAreaView,
+  View,
+  StyleSheet,
+  Dimensions,
   ActivityIndicator,
   Alert,
-  SafeAreaView,
-  StyleSheet,
-  View,
 } from 'react-native'
 import BackButton from '@/components/BackButton'
 import { useLocalSearchParams } from 'expo-router'
@@ -18,12 +19,15 @@ import { db } from '@/services/firebase/config'
 import PlayerTile from '@/components/game/PlayerTile'
 import LegsScore from '@/components/game/LegsScore'
 import { updateUserStatus } from '@/helpers/updateUserStatus'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 
 const LoadingScreen = () => (
   <View style={styles.loadingContainer}>
     <ActivityIndicator size='large' color='#15BE77' />
   </View>
 )
+
+const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 export default function GameScreen() {
   const [gameData, setGameData] = useState(null)
   const { id } = useLocalSearchParams()
@@ -45,6 +49,7 @@ export default function GameScreen() {
   const [matchEndNotification, setMatchEndNotification] = useState(null)
   const [throwHistory, setThrowHistory] = useState({})
   const [isLoading, setIsLoading] = useState(true)
+  const insets = useSafeAreaInsets()
   useEffect(() => {
     const gameRef = ref(db, `games/${cleanId}`)
 
@@ -519,7 +524,7 @@ export default function GameScreen() {
   }
 
   return (
-    <SafeAreaView style={styles.gameScreen}>
+    <SafeAreaView style={[styles.gameScreen, { paddingTop: insets.top }]}>
       <BackButton onPress={handleBackPress} />
       <View style={styles.innerContainer}>
         <View style={styles.playersTileContainer}>
@@ -562,26 +567,27 @@ export default function GameScreen() {
 }
 
 const styles = StyleSheet.create({
-  innerContainer: {
-    width: '100%',
-    height: '100%',
-    paddingTop: 70,
-    alignItems: 'center',
-  },
   gameScreen: {
     flex: 1,
-    paddingTop: 70,
-    alignItems: 'center',
     backgroundColor: '#0D0D0D',
     width: '100%',
     height: '100%',
   },
+  innerContainer: {
+    flex: 1,
+    width: '100%',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    paddingHorizontal: SCREEN_WIDTH * 0.05,
+  },
   playersTileContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
-    gap: 10,
-    justifyContent: 'center',
+    justifyContent: 'space-between',
+    width: '100%',
+    marginTop: SCREEN_HEIGHT * 0.09,
   },
+
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

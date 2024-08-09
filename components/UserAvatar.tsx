@@ -1,19 +1,28 @@
 import React, { useState, useEffect } from 'react'
-import { View, Image, StyleSheet } from 'react-native'
+import {
+  View,
+  Image,
+  StyleSheet,
+  TouchableOpacity,
+  Linking,
+} from 'react-native'
 import { ref, onValue, off } from 'firebase/database'
 import { useAuth } from '@/contexts/AuthContext'
 import { db } from '@/services/firebase/config'
+import { Href, router } from 'expo-router'
 
 interface UserAvatarProps {
   size?: number
   userId?: string
   addBorder?: boolean
+  isLink?: boolean
 }
 
 const UserAvatar = ({
   size = 100,
   userId,
   addBorder = false,
+  isLink = false,
 }: UserAvatarProps) => {
   const [avatarUrl, setAvatarUrl] = useState(null)
   const { user } = useAuth()
@@ -63,8 +72,20 @@ const UserAvatar = ({
     },
   })
 
+  const handlePress = () => {
+    if (isLink && avatarUrl) {
+      router.navigate(`/profile/${userId}` as Href)
+    }
+  }
+
+  const AvatarComponent = isLink ? TouchableOpacity : View
+
   return (
-    <View style={[styles.avatarContainer, addBorder && styles.borderIndicator]}>
+    // @ts-ignore
+    <AvatarComponent
+      style={[styles.avatarContainer, addBorder && styles.borderIndicator]}
+      onPress={handlePress}
+    >
       {avatarUrl ? (
         <Image
           source={{ uri: avatarUrl }}
@@ -72,7 +93,7 @@ const UserAvatar = ({
           resizeMode='cover'
         />
       ) : null}
-    </View>
+    </AvatarComponent>
   )
 }
 
