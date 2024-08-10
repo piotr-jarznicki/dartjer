@@ -35,6 +35,7 @@ const styles = StyleSheet.create({
   container: {
     flexDirection: 'row',
     gap: 10,
+    marginTop: 10,
   },
 
   innerContainer: {
@@ -50,5 +51,6 @@ const styles = StyleSheet.create({
     letterSpacing: 1,
     textAlign: 'center',
     marginHorizontal: 10,
+    marginTop: 10,
   },
 })

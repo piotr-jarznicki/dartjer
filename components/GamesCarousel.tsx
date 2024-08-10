@@ -67,7 +67,7 @@ const GameItem = ({ item, currentUserId }: GameItemProps) => {
     : ['#FF4B4B', '#FF4B4B00']
 
   const handlePress = () => {
-    router.navigate(`/(main)/${cleanId}` as Href)
+    router.navigate(`/(main)/gamePreview/${cleanId}` as Href)
   }
 
   return (

@@ -22,6 +22,7 @@ const MainLayoutContent = () => {
         <Stack.Screen name='games' />
         <Stack.Screen name='statistics' />
         <Stack.Screen name='(game)' />
+        <Stack.Screen name='gamePreview/[gamePreviewId]' />
       </Stack>
       <Menu />
     </MainAppLayout>

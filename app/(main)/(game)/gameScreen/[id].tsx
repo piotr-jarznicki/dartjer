@@ -515,7 +515,7 @@ export default function GameScreen() {
 
   return (
     <SafeAreaView style={[styles.gameScreen, { paddingTop: insets.top }]}>
-      <BackButton top={60} onPress={handleBackPress} />
+      <BackButton top={50} onPress={handleBackPress} />
       <View style={styles.innerContainer}>
         <View style={styles.playersTileContainer}>
           {gameData?.players.map((player, index) => (
@@ -576,7 +576,7 @@ const styles = StyleSheet.create({
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     width: '100%',
-    marginTop: SCREEN_HEIGHT * 0.07,
+    marginTop: SCREEN_HEIGHT * 0.06,
   },
   loadingContainer: {
     flex: 1,

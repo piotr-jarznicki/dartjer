@@ -1,3 +1,4 @@
+import React from 'react'
 import {
   StyleSheet,
   Text,
@@ -5,6 +6,7 @@ import {
   TouchableOpacity,
   Dimensions,
 } from 'react-native'
+import CheckIcon from '@/assets/icons/check-icon.svg'
 
 interface NumericKeyboardProps {
   onKeyPress: (key: string) => void
@@ -23,13 +25,41 @@ const NumericKeyboard = ({
   input,
   isDisabled,
 }: NumericKeyboardProps) => {
-  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', '✓']
+  const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'check']
 
   const handleKeyPress = (key: string) => {
     if (isDisabled) return
     if (key === 'C') onClear()
-    else if (key === '✓') onSubmit()
+    else if (key === 'check') onSubmit()
     else onKeyPress(key)
+  }
+
+  const renderKey = (key: string) => {
+    if (key === 'check') {
+      return (
+        <TouchableOpacity
+          key={key}
+          style={[styles.key, styles.greenKey]}
+          onPress={() => handleKeyPress(key)}
+          disabled={isDisabled}
+        >
+          <CheckIcon width={24} height={24} fill='#FFF' />
+        </TouchableOpacity>
+      )
+    }
+
+    return (
+      <TouchableOpacity
+        key={key}
+        style={[styles.key]}
+        onPress={() => handleKeyPress(key)}
+        disabled={isDisabled}
+      >
+        <Text style={[styles.keyText, isDisabled && styles.disabledKeyText]}>
+          {key}
+        </Text>
+      </TouchableOpacity>
+    )
   }
 
   return (
@@ -37,22 +67,7 @@ const NumericKeyboard = ({
       <View style={styles.inputTile}>
         <Text style={styles.inputText}>{input}</Text>
       </View>
-      <View style={styles.keyboard}>
-        {keys.map((key) => (
-          <TouchableOpacity
-            key={key}
-            style={[styles.key, key === '✓' && styles.greenKey]}
-            onPress={() => handleKeyPress(key)}
-            disabled={isDisabled}
-          >
-            <Text
-              style={[styles.keyText, isDisabled && styles.disabledKeyText]}
-            >
-              {key}
-            </Text>
-          </TouchableOpacity>
-        ))}
-      </View>
+      <View style={styles.keyboard}>{keys.map(renderKey)}</View>
     </View>
   )
 }
@@ -66,7 +81,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     padding: 10,
   },
-
   greenKey: {
     backgroundColor: '#15BE77',
   },
@@ -75,13 +89,11 @@ const styles = StyleSheet.create({
     fontSize: 24,
     fontWeight: 'bold',
   },
-
   inputText: {
     fontSize: 24,
     fontWeight: 'bold',
     color: '#FFF',
   },
-
   inputTile: {
     backgroundColor: '#161616',
     height: 50,
@@ -90,17 +102,14 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  disabledKey: {
-    backgroundColor: '#3D3D3D',
-    opacity: 0.5,
-  },
+
   disabledKeyText: {
     color: '#999',
   },
   keyboardContainer: {
     width: '100%',
     aspectRatio: 4 / 4,
-    marginBottom: SCREEN_HEIGHT * 0.07,
+    marginBottom: SCREEN_HEIGHT * 0.08,
     alignItems: 'center',
   },
   key: {
