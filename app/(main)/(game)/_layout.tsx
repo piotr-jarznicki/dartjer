@@ -8,10 +8,10 @@ export default function GameLayout() {
       <Stack
         screenOptions={{
           headerShown: false,
-          gestureEnabled: false,
         }}
       >
         <Stack.Screen name='index' />
+        <Stack.Screen name='gameScreen/[id]' />
         <Stack.Screen name='invitation' />
       </Stack>
     </GameProvider>

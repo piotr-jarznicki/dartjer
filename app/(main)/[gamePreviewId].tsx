@@ -136,28 +136,36 @@ export default function GamePreviewScreen() {
                     <Text style={styles.legTitle}>Leg {parseInt(leg) + 1}</Text>
                     <View style={styles.table}>
                       <View style={styles.tableHeader}>
-                        <Text style={styles.tableHeaderCell}>Kolejka</Text>
+                        <Text style={styles.tableHeaderCell}>Rzut</Text>
                         <Text style={styles.tableHeaderCell}>Wynik</Text>
                         <Text style={styles.tableHeaderCell}>Detale</Text>
                       </View>
-                      {throws.map((throwData, index) => (
-                        <View key={index} style={styles.tableRow}>
-                          <Text style={styles.tableCell}>{index + 1}</Text>
-                          <Text
-                            style={[
-                              styles.tableCell,
-                              { color: getScoreColor(throwData.score) },
-                            ]}
-                          >
-                            {throwData.score}
-                          </Text>
-                          <Text style={styles.tableCell}>
-                            {throwData.finalThrow
-                              ? `Końcowy (${throwData.actualThrows} lotek)`
-                              : ''}
-                          </Text>
-                        </View>
-                      ))}
+                      {throws.map((throwData, index) => {
+                        const isLastThrow = index === throws.length - 1
+                        const throwNumber =
+                          isLastThrow && throwData.finalThrow
+                            ? index * 3 + throwData.actualThrows
+                            : (index + 1) * 3
+
+                        return (
+                          <View key={index} style={styles.tableRow}>
+                            <Text style={styles.tableCell}>{throwNumber}</Text>
+                            <Text
+                              style={[
+                                styles.tableCell,
+                                { color: getScoreColor(throwData.score) },
+                              ]}
+                            >
+                              {throwData.score}
+                            </Text>
+                            <Text style={styles.tableCell}>
+                              {throwData.finalThrow
+                                ? `Końcowy (${throwData.actualThrows} lotek)`
+                                : ''}
+                            </Text>
+                          </View>
+                        )
+                      })}
                     </View>
                   </View>
                 ),

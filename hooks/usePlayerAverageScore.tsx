@@ -5,11 +5,11 @@ import { useAuth } from '@/contexts/AuthContext'
 
 export const usePlayerAverageScore = () => {
   const { user } = useAuth()
-  const userGames = useGetUserGames()
+  const { games } = useGetUserGames()
   const [averageScore, setAverageScore] = useState<string | null>(null)
 
   useEffect(() => {
-    if (!user || userGames.length === 0) {
+    if (!user || games.length === 0) {
       setAverageScore(null)
       return
     }
@@ -36,9 +36,9 @@ export const usePlayerAverageScore = () => {
       return average.toFixed(2)
     }
 
-    const average = calculateAverageScore(userGames)
+    const average = calculateAverageScore(games)
     setAverageScore(average)
-  }, [user, userGames])
+  }, [user, games])
 
   return averageScore
 }

@@ -5,9 +5,10 @@ import {
   Dimensions,
   ActivityIndicator,
   Alert,
+  Text,
 } from 'react-native'
 import BackButton from '@/components/BackButton'
-import { useLocalSearchParams } from 'expo-router'
+import { router, useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useState } from 'react'
 import { ref, onValue, update, get, serverTimestamp } from 'firebase/database'
 import NumericKeyboard from '@/components/NumericKeyboard'
@@ -20,12 +21,6 @@ import PlayerTile from '@/components/game/PlayerTile'
 import LegsScore from '@/components/game/LegsScore'
 import { updateUserStatus } from '@/helpers/updateUserStatus'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-
-const LoadingScreen = () => (
-  <View style={styles.loadingContainer}>
-    <ActivityIndicator size='large' color='#15BE77' />
-  </View>
-)
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 export default function GameScreen() {
@@ -48,7 +43,6 @@ export default function GameScreen() {
   const [scoresHistory, setScoresHistory] = useState([[], []])
   const [matchEndNotification, setMatchEndNotification] = useState(null)
   const [throwHistory, setThrowHistory] = useState({})
-  const [isLoading, setIsLoading] = useState(true)
   const insets = useSafeAreaInsets()
   useEffect(() => {
     const gameRef = ref(db, `games/${cleanId}`)
@@ -91,7 +85,6 @@ export default function GameScreen() {
           setThrowHistory(data.throwHistory || {})
         }
       }
-      setIsLoading(false)
     }
 
     initializeGame()
@@ -519,13 +512,9 @@ export default function GameScreen() {
     )
   }
 
-  if (isLoading) {
-    return <LoadingScreen />
-  }
-
   return (
     <SafeAreaView style={[styles.gameScreen, { paddingTop: insets.top }]}>
-      <BackButton onPress={handleBackPress} />
+      <BackButton top={60} onPress={handleBackPress} />
       <View style={styles.innerContainer}>
         <View style={styles.playersTileContainer}>
           {gameData?.players.map((player, index) => (
@@ -578,16 +567,15 @@ const styles = StyleSheet.create({
     width: '100%',
     alignItems: 'center',
     justifyContent: 'space-between',
-    paddingHorizontal: SCREEN_WIDTH * 0.05,
+    paddingHorizontal: SCREEN_WIDTH * 0.04,
   },
   playersTileContainer: {
     flexDirection: 'row',
     flexWrap: 'wrap',
     justifyContent: 'space-between',
     width: '100%',
-    marginTop: SCREEN_HEIGHT * 0.09,
+    marginTop: SCREEN_HEIGHT * 0.07,
   },
-
   loadingContainer: {
     flex: 1,
     justifyContent: 'center',

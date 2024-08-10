@@ -100,7 +100,7 @@ const styles = StyleSheet.create({
   keyboardContainer: {
     width: '100%',
     aspectRatio: 4 / 4,
-    marginBottom: SCREEN_HEIGHT * 0.06,
+    marginBottom: SCREEN_HEIGHT * 0.07,
     alignItems: 'center',
   },
   key: {

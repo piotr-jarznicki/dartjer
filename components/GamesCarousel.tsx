@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useState, useEffect } from 'react'
 import {
   View,
   Text,
@@ -7,6 +7,7 @@ import {
   Dimensions,
   Image,
   TouchableOpacity,
+  ActivityIndicator,
 } from 'react-native'
 import { useGetUserGames } from '@/hooks/useGetUserGames'
 import { getOtherUserData } from '@/hooks/getOtherUserData'
@@ -17,11 +18,9 @@ import ContentLoader, { Rect, Circle } from 'react-content-loader/native'
 import { LinearGradient } from 'expo-linear-gradient'
 import { Href, router } from 'expo-router'
 
-// Renders last 6 finished games in a horizontal carousel
-
 const { width } = Dimensions.get('window')
 const ITEM_WIDTH = width * 0.38
-const ITEM_SPACING = 15
+const ITEM_SPACING = 10
 
 const getOpponentData = (currentUserId: string, game: Game) => {
   return game.players.find((player) => player?.id !== currentUserId)
@@ -97,19 +96,43 @@ const GameItem = ({ item, currentUserId }: GameItemProps) => {
 }
 
 const GamesCarousel = () => {
-  const userGames = useGetUserGames()
+  const { games, loading: gamesLoading, error: gamesError } = useGetUserGames()
   const { user } = useAuth()
+  const [finishedGames, setFinishedGames] = useState<Game[]>([])
+  const [isLoading, setIsLoading] = useState(true)
 
-  const finishedGames = userGames
-    .filter((game) => game.finished === true)
-    .sort((a, b) => (b.finishedAt as number) - (a.finishedAt as number))
-    .slice(0, 6)
+  useEffect(() => {
+    if (!gamesLoading && games) {
+      const sortedFinishedGames = games
+        .filter((game) => game.finished === true)
+        .sort((a, b) => (b.finishedAt as number) - (a.finishedAt as number))
+        .slice(0, 6)
+      setFinishedGames(sortedFinishedGames)
+      setIsLoading(false)
+    }
+  }, [gamesLoading, games])
 
   const renderItem = ({ item, index }: { item: Game; index: number }) => (
     <View style={index === 0 && styles.firstItem}>
       <GameItem item={item} currentUserId={user?.uid!} />
     </View>
   )
+
+  if (isLoading) {
+    return (
+      <View style={styles.loadingContainer}>
+        <ActivityIndicator size='large' color='#15BE77' />
+      </View>
+    )
+  }
+
+  if (gamesError) {
+    return (
+      <View style={styles.errorContainer}>
+        <Text style={styles.errorText}>Error: {gamesError.message}</Text>
+      </View>
+    )
+  }
 
   return (
     <FlatList
@@ -158,6 +181,7 @@ const styles = StyleSheet.create({
   },
   firstItem: {
     marginLeft: 0,
+    marginHorizontal: 0,
   },
   profilePhoto: {
     width: 60,
@@ -172,6 +196,23 @@ const styles = StyleSheet.create({
   loserItem: {
     borderColor: '#FF4B4B',
     borderWidth: 1,
+  },
+  loadingContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 200,
+    marginTop: 80,
+  },
+  errorContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    height: 200,
+  },
+  errorText: {
+    color: 'red',
+    fontSize: 16,
   },
 })
 

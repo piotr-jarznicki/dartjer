@@ -1,5 +1,5 @@
 import { GameInvitationOverlay } from '@/components/GameInvitationOverlay'
 
-export default function GameInvitation() {
+export default function GameInvitationScreen() {
   return <GameInvitationOverlay />
 }

@@ -48,8 +48,9 @@ export function GameInvitationOverlay() {
       await updateUserStatus(userData.id, {
         hasNewInvitation: false,
         gameId: null,
+        currentGameId: null,
+        lastFinishedGameId: null,
       })
-      router.navigate('/(main)/home' as Href)
     } catch (error) {
       console.error('Błąd podczas odrzucania zaproszenia:', error)
     }

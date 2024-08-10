@@ -4,6 +4,7 @@ import { ref, get } from 'firebase/database'
 import { Game, Player } from '@/types'
 import { db } from '@/services/firebase/config'
 import { updateUserStatus } from '@/helpers/updateUserStatus'
+import { router } from 'expo-router'
 
 interface MatchResultNotificationProps {
   message: string
@@ -68,6 +69,7 @@ const MatchResultNotification = ({
       })
     }
     setLoading(false)
+    router.navigate('/(main)/home')
     onClose()
   }
 
@@ -88,7 +90,7 @@ const MatchResultNotification = ({
                 Średnia: {gameStats.averages[index].toFixed(2)}
               </Text>
               <Text style={styles.statItem}>
-                Najlepszy leg: {gameStats.bestLeg[index]} rzutów
+                Najlepszy leg: {gameStats.bestLeg[index] || 'Brak'} rzutów
               </Text>
             </View>
           ))}

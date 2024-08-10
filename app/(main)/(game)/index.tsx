@@ -73,6 +73,10 @@ export default function CreateGameScreen() {
           : gameSettings.gameLength,
     }
 
+    if (finalGameSettings.gameLength !== 'custom') {
+      delete finalGameSettings.customGameLength
+    }
+
     try {
       // @ts-ignore
       const gameKey = await createGame(finalGameSettings)

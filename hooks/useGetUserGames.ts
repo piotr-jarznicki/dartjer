@@ -5,33 +5,62 @@ import { Game } from '@/types'
 import { db } from '@/services/firebase/config'
 
 export const useGetUserGames = () => {
-  const { user, isLoading } = useAuth()
-  const [userGames, setUserGames] = useState<Game[]>([])
+  const { user, isLoading: authLoading } = useAuth()
+  const [games, setGames] = useState<Game[]>([])
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState<Error | null>(null)
 
   useEffect(() => {
-    if (isLoading) return
-    if (!user) return
+    if (authLoading) return
+
+    if (!user) {
+      setLoading(false)
+      setError(new Error('User not authenticated'))
+      return
+    }
+
+    setLoading(true)
+    setError(null)
 
     const gamesRef = ref(db, 'games')
-    const unsubscribe = onValue(gamesRef, (snapshot) => {
-      const games = snapshot.val() as Record<string, Omit<Game, 'id'>> | null
+    const unsubscribe = onValue(
+      gamesRef,
+      (snapshot) => {
+        try {
+          const gamesData = snapshot.val() as Record<
+            string,
+            Omit<Game, 'id'>
+          > | null
 
-      if (!games) {
-        setUserGames([])
-        return
-      }
+          if (!gamesData) {
+            setGames([])
+            setLoading(false)
+            return
+          }
 
-      const filteredGames = Object.entries(games)
-        .filter(([_, game]) =>
-          game.players.some((player) => player.id === user.uid),
-        )
-        .map(([id, game]) => ({ ...game, id } as Game))
+          const filteredGames = Object.entries(gamesData)
+            .filter(([_, game]) =>
+              game.players.some((player) => player.id === user.uid),
+            )
+            .map(([id, game]) => ({ ...game, id } as Game))
 
-      setUserGames(filteredGames)
-    })
+          setGames(filteredGames)
+          setLoading(false)
+        } catch (err) {
+          setError(
+            err instanceof Error ? err : new Error('An unknown error occurred'),
+          )
+          setLoading(false)
+        }
+      },
+      (err) => {
+        setError(err)
+        setLoading(false)
+      },
+    )
 
     return () => off(gamesRef, 'value', unsubscribe)
-  }, [user, isLoading])
+  }, [user, authLoading])
 
-  return userGames
+  return { games, loading, error }
 }

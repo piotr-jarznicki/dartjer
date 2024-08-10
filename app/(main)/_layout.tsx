@@ -39,7 +39,7 @@ export default function MainLayout() {
     }
 
     if (userStatus?.currentGameId) {
-      router.navigate(`/(main)/(game)/${userStatus?.currentGameId}` as Href)
+      router.navigate(`/(game)/gameScreen/${userStatus?.currentGameId}` as Href)
     } else if (userStatus?.hasNewInvitation) {
       router.navigate('/(main)/(game)/invitation' as Href)
     } else if (userStatus?.lastFinishedGameId) {
@@ -55,7 +55,7 @@ export default function MainLayout() {
   if (loading) {
     return (
       <View style={styles.overlay}>
-        <ActivityIndicator size='large' color='white' />
+        <ActivityIndicator size='large' color='#15BE77' />
       </View>
     )
   }

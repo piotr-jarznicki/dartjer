@@ -4,7 +4,7 @@ import {
   Image,
   StyleSheet,
   TouchableOpacity,
-  Linking,
+  ActivityIndicator,
 } from 'react-native'
 import { ref, onValue, off } from 'firebase/database'
 import { useAuth } from '@/contexts/AuthContext'
@@ -24,24 +24,29 @@ const UserAvatar = ({
   addBorder = false,
   isLink = false,
 }: UserAvatarProps) => {
-  const [avatarUrl, setAvatarUrl] = useState(null)
+  const [avatarUrl, setAvatarUrl] = useState<string | null>(null)
+  const [isLoading, setIsLoading] = useState(true)
   const { user } = useAuth()
 
   useEffect(() => {
     const targetUserId = userId || (user && user.uid)
 
-    if (!targetUserId) return
+    if (!targetUserId) {
+      setIsLoading(false)
+      return
+    }
 
     const avatarRef = ref(db, `users/${targetUserId}/profilePhoto`)
-
     const unsubscribe = onValue(
       avatarRef,
       (snapshot) => {
         const photoUrl = snapshot.val()
         setAvatarUrl(photoUrl)
+        setIsLoading(false)
       },
       (error) => {
         console.error('Błąd podczas pobierania zdjęcia profilowego:', error)
+        setIsLoading(false)
       },
     )
 
@@ -86,7 +91,9 @@ const UserAvatar = ({
       style={[styles.avatarContainer, addBorder && styles.borderIndicator]}
       onPress={handlePress}
     >
-      {avatarUrl ? (
+      {isLoading ? (
+        <ActivityIndicator size='small' color='#0000ff' />
+      ) : avatarUrl ? (
         <Image
           source={{ uri: avatarUrl }}
           style={styles.avatarImage}
