@@ -2,6 +2,7 @@ import React from 'react'
 import { View, Text, Dimensions } from 'react-native'
 import { StyleSheet } from 'react-native'
 import UserAvatar from '@/components/UserAvatar'
+import PossibleFinishes from './PossibleFinishes'
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 interface PlayerTileProps {
   player: {
@@ -12,6 +13,7 @@ interface PlayerTileProps {
   score: number
   throws: number
   average: number
+  possibleFinishes: string[]
 }
 
 export default function PlayerTile({
@@ -20,6 +22,7 @@ export default function PlayerTile({
   score,
   throws,
   average,
+  possibleFinishes,
 }: PlayerTileProps) {
   return (
     <View style={[styles.playerTile, isActive && styles.activePlayer]}>
@@ -40,6 +43,7 @@ export default function PlayerTile({
       <Text style={styles.averageText}>
         Średnia: <Text style={styles.averageScore}>{average.toFixed(2)}</Text>
       </Text>
+      <PossibleFinishes finishes={possibleFinishes} />
     </View>
   )
 }

@@ -1,14 +1,6 @@
-import {
-  SafeAreaView,
-  View,
-  StyleSheet,
-  Dimensions,
-  ActivityIndicator,
-  Alert,
-  Text,
-} from 'react-native'
+import { SafeAreaView, View, StyleSheet, Dimensions, Alert } from 'react-native'
 import BackButton from '@/components/BackButton'
-import { router, useLocalSearchParams } from 'expo-router'
+import { useLocalSearchParams } from 'expo-router'
 import React, { useCallback, useEffect, useState } from 'react'
 import { ref, onValue, update, get, serverTimestamp } from 'firebase/database'
 import NumericKeyboard from '@/components/NumericKeyboard'
@@ -21,6 +13,7 @@ import PlayerTile from '@/components/game/PlayerTile'
 import LegsScore from '@/components/game/LegsScore'
 import { updateUserStatus } from '@/helpers/updateUserStatus'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
+import { findDartFinishes } from '@/helpers/findDartFinishes'
 
 const { width: SCREEN_WIDTH, height: SCREEN_HEIGHT } = Dimensions.get('window')
 export default function GameScreen() {
@@ -44,6 +37,8 @@ export default function GameScreen() {
   const [matchEndNotification, setMatchEndNotification] = useState(null)
   const [throwHistory, setThrowHistory] = useState({})
   const insets = useSafeAreaInsets()
+  const [possibleFinishes, setPossibleFinishes] = useState([[], []])
+
   useEffect(() => {
     const gameRef = ref(db, `games/${cleanId}`)
 
@@ -169,6 +164,11 @@ export default function GameScreen() {
     const newScores = [...scores]
     newScores[currentPlayer] -= score
 
+    const newPossibleFinishes = [
+      findDartFinishes(newScores[0]),
+      findDartFinishes(newScores[1]),
+    ]
+
     let newLegs = [...legs]
     let newCurrentPlayer = 1 - currentPlayer
     let newThrows = [...throws]
@@ -261,9 +261,10 @@ export default function GameScreen() {
         throwsHistory: newThrowsHistory,
         scoresHistory: newScoresHistory,
         throwHistory: newThrowHistory,
+        possibleFinishes: newPossibleFinishes,
       })
     }
-
+    setPossibleFinishes(newPossibleFinishes)
     setInput('')
   }, [
     isCurrentUserActive,
@@ -525,6 +526,7 @@ export default function GameScreen() {
               score={scores[index]}
               throws={throws[index]}
               average={averages[index]}
+              possibleFinishes={possibleFinishes[index]}
             />
           ))}
         </View>
