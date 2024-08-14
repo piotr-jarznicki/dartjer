@@ -18,6 +18,18 @@ const calculateMatchesWon = (games, userId) => {
   return games.filter((game) => game.winner && game.winner.id === userId).length
 }
 
+const calculateScoreCount = (games, userId, targetScore) => {
+  return games.reduce((count, game) => {
+    if (!game.throwHistory || !game.throwHistory[userId]) return count
+
+    const playerThrows = Object.values(game.throwHistory[userId]).flat()
+    return (
+      count +
+      playerThrows.filter((throwData) => throwData.score === targetScore).length
+    )
+  }, 0)
+}
+
 const calculateTotalAverage = (games, userId) => {
   let totalScore = 0
   let totalThrowObjects = 0
@@ -152,6 +164,13 @@ const calculateAchievementProgress = (achievement, games, userId) => {
     case 'matches_won':
       const matchesWon = calculateMatchesWon(games, userId)
       return Math.min((matchesWon / achievement.requirement.value) * 100, 100)
+    case 'score_count':
+      const scoreCount = calculateScoreCount(
+        games,
+        userId,
+        achievement.requirement.score,
+      )
+      return Math.min((scoreCount / achievement.requirement.count) * 100, 100)
     default:
       return 0
   }
@@ -193,6 +212,14 @@ const AchievementItem = ({ item, games, userId }) => {
     case 'matches_won':
       const matchesWon = calculateMatchesWon(games, userId)
       requirementText = `${matchesWon}/${item.requirement.value} wygranych meczów`
+      break
+    case 'score_count':
+      const scoreCount = calculateScoreCount(
+        games,
+        userId,
+        item.requirement.score,
+      )
+      requirementText = `${scoreCount}/${item.requirement.count} rzutów za ${item.requirement.score} punktów`
       break
   }
 
@@ -259,6 +286,7 @@ export default function AchievementsScreen() {
           'legs_won_with_checkout',
           'total_average',
           'matches_won',
+          'score_count',
         ].includes(ach.requirement.type),
       )
       .map((ach) => {
