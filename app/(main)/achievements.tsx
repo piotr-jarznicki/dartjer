@@ -14,6 +14,26 @@ import { useGetUserGames } from '@/hooks/useGetUserGames'
 import { useUserData } from '@/hooks/useUserData'
 import { Game, ThrowData } from '@/types'
 
+const calculateTotalAverage = (games, userId) => {
+  let totalScore = 0
+  let totalThrowObjects = 0
+
+  games.forEach((game) => {
+    if (game.throwHistory && game.throwHistory[userId]) {
+      Object.values(game.throwHistory[userId]).forEach((leg) => {
+        leg.forEach((throwData) => {
+          totalScore += throwData.score
+          totalThrowObjects++
+        })
+      })
+    }
+  })
+
+  if (totalThrowObjects === 0) return 0
+
+  return totalScore / totalThrowObjects
+}
+
 const calculateLegsWonWithCheckout = (games, userId, requiredCheckout) => {
   return games.reduce((totalQualifyingLegs, game) => {
     if (!game.finished || !game.throwHistory || !game.throwHistory[userId]) {
@@ -122,6 +142,9 @@ const calculateAchievementProgress = (achievement, games, userId) => {
         (qualifyingLegsCheckout / achievement.requirement.legs) * 100,
         100,
       )
+    case 'total_average':
+      const totalAverage = calculateTotalAverage(games, userId)
+      return Math.min((totalAverage / achievement.requirement.value) * 100, 100)
     default:
       return 0
   }
@@ -153,6 +176,12 @@ const AchievementItem = ({ item, games, userId }) => {
         item.requirement.checkout,
       )
       requirementText = `${qualifyingLegsCheckout}/${item.requirement.legs} wygranych legów z checkoutem ${item.requirement.checkout}+`
+      break
+    case 'total_average':
+      const totalAverage = calculateTotalAverage(games, userId)
+      requirementText = `Średnia: ${totalAverage.toFixed(2)}/${
+        item.requirement.value
+      }`
       break
   }
 
@@ -217,6 +246,7 @@ export default function AchievementsScreen() {
           'legs_won',
           'legs_won_with_average',
           'legs_won_with_checkout',
+          'total_average',
         ].includes(ach.requirement.type),
       )
       .map((ach) => {
