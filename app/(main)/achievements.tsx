@@ -12,6 +12,7 @@ import BackButton from '@/components/BackButton'
 import useGetAchievements from '@/hooks/useGetAchievements'
 import { useGetUserGames } from '@/hooks/useGetUserGames'
 import { useUserData } from '@/hooks/useUserData'
+import { Game, ThrowData } from '@/types'
 
 const ProgressBar = ({ progress, completed }) => (
   <View style={styles.progressBarContainer}>
@@ -44,13 +45,74 @@ const calculatePlayerLegWins = (games, userId) => {
   }, 0)
 }
 
-const calculateAchievementProgress = (achievement, legsWon) => {
-  if (achievement.requirement.type !== 'legs_won') return 0
-  return Math.min((legsWon / achievement.requirement.value) * 100, 100)
+const calculateLegsWonWithAverage = (games, userId, requiredAverage) => {
+  let totalQualifyingLegs = 0
+  games.forEach((game, gameIndex) => {
+    if (game.finished && game.throwHistory && game.throwHistory[userId]) {
+      Object.values(game.throwHistory[userId]).forEach((leg, legIndex) => {
+        if (leg.length >= 3) {
+          const lastThrow = leg[leg.length - 1]
+          if (lastThrow.finalThrow) {
+            const legAverage =
+              leg.reduce((sum, throwData) => sum + throwData.score, 0) /
+              leg.length
+            if (legAverage >= requiredAverage) {
+              totalQualifyingLegs++
+              console.log(
+                `Qualifying leg found in game ${gameIndex}, leg ${legIndex}. Average: ${legAverage.toFixed(
+                  2,
+                )}`,
+              )
+            }
+          }
+        }
+      })
+    }
+  })
+  console.log(`Total qualifying legs: ${totalQualifyingLegs}`)
+  return totalQualifyingLegs
 }
 
-const AchievementItem = ({ item, legsWon }) => {
+const calculateAchievementProgress = (achievement, games, userId) => {
+  switch (achievement.requirement.type) {
+    case 'legs_won':
+      const legsWon = calculatePlayerLegWins(games, userId)
+      return Math.min((legsWon / achievement.requirement.value) * 100, 100)
+    case 'legs_won_with_average':
+      const qualifyingLegs = calculateLegsWonWithAverage(
+        games,
+        userId,
+        achievement.requirement.average,
+      )
+      return Math.min(
+        (qualifyingLegs / achievement.requirement.legs) * 100,
+        100,
+      )
+    default:
+      return 0
+  }
+}
+
+const AchievementItem = ({ item, games, userId }) => {
   const completed = item.progress === 100
+
+  let requirementText = ''
+  switch (item.requirement.type) {
+    case 'legs_won':
+      const legsWon = calculatePlayerLegWins(games, userId)
+      requirementText = `${Math.min(legsWon, item.requirement.value)}/${
+        item.requirement.value
+      } legów`
+      break
+    case 'legs_won_with_average':
+      const qualifyingLegs = calculateLegsWonWithAverage(
+        games,
+        userId,
+        item.requirement.average,
+      )
+      requirementText = `${qualifyingLegs}/${item.requirement.legs} wygranych legów ze średnią ${item.requirement.average}+`
+      break
+  }
 
   return (
     <TouchableOpacity
@@ -84,15 +146,14 @@ const AchievementItem = ({ item, legsWon }) => {
           <Text
             style={[styles.requirementText, completed && styles.textCompleted]}
           >
-            {`${Math.min(legsWon, item.requirement.value)}/${
-              item.requirement.value
-            } legów`}
+            {requirementText}
           </Text>
         </View>
       </View>
     </TouchableOpacity>
   )
 }
+
 export default function AchievementsScreen() {
   const {
     achievements,
@@ -108,24 +169,18 @@ export default function AchievementsScreen() {
   const achievementsWithProgress = useMemo(() => {
     if (!achievements || !games || !userData) return []
 
-    const legsWon = calculatePlayerLegWins(games, userData.id)
-    console.log(`Total legs won: ${legsWon}`)
-
     return Object.values(achievements)
-      .filter((ach) => ach.requirement.type === 'legs_won')
+      .filter(
+        (ach) =>
+          ach.requirement.type === 'legs_won' ||
+          ach.requirement.type === 'legs_won_with_average',
+      )
       .map((ach) => {
-        const progress = calculateAchievementProgress(ach, legsWon)
-        console.log(
-          `Achievement ${ach.id}: ${progress}% complete (${Math.min(
-            legsWon,
-            ach.requirement.value,
-          )}/${ach.requirement.value} legs)`,
-        )
-        return { ...ach, progress, legsWon }
+        const progress = calculateAchievementProgress(ach, games, userData.id)
+        console.log(`Achievement ${ach.id}: ${progress}% complete`)
+        return { ...ach, progress }
       })
       .sort((a, b) => {
-        // Sortuj najpierw po ukończeniu (nieukończone przed ukończonymi),
-        // a następnie po liczbie wymaganych legów
         if (a.progress === 100 && b.progress !== 100) return 1
         if (a.progress !== 100 && b.progress === 100) return -1
         return a.requirement.value - b.requirement.value
@@ -153,9 +208,7 @@ export default function AchievementsScreen() {
   if (!achievementsWithProgress.length) {
     return (
       <View style={styles.centerContainer}>
-        <Text style={styles.errorText}>
-          Brak dostępnych osiągnięć typu 'legs_won'.
-        </Text>
+        <Text style={styles.errorText}>Brak dostępnych osiągnięć.</Text>
       </View>
     )
   }
@@ -163,11 +216,11 @@ export default function AchievementsScreen() {
   return (
     <SafeAreaView style={styles.container}>
       <BackButton />
-      {/* <Text style={styles.title}>Osiągnięcia (Wygrane Legi)</Text> */}
+      <Text style={styles.title}>Osiągnięcia</Text>
       <FlatList
         data={achievementsWithProgress}
         renderItem={({ item }) => (
-          <AchievementItem item={item} legsWon={item.legsWon} />
+          <AchievementItem item={item} games={games} userId={userData?.id} />
         )}
         keyExtractor={(item) => item.id}
         contentContainerStyle={styles.listContainer}
@@ -196,8 +249,8 @@ const styles = StyleSheet.create({
   },
   listContainer: {
     padding: 16,
-    marginTop: 70,
-    paddingBottom: 140,
+    marginTop: 20,
+    paddingBottom: 120,
   },
   achievementItem: {
     flexDirection: 'row',
@@ -211,11 +264,13 @@ const styles = StyleSheet.create({
     shadowOpacity: 0.3,
     shadowRadius: 4,
   },
+  achievementItemCompleted: {
+    opacity: 0.6,
+  },
   achievementIcon: {
     width: 50,
     height: 50,
     borderRadius: 25,
-    backgroundColor: '#4a90e2',
     justifyContent: 'center',
     alignItems: 'center',
     marginRight: 16,
@@ -271,9 +326,6 @@ const styles = StyleSheet.create({
   progressBar: {
     height: '100%',
     borderRadius: 5,
-  },
-  achievementItemCompleted: {
-    opacity: 0.6,
   },
   textCompleted: {
     color: '#808080',
