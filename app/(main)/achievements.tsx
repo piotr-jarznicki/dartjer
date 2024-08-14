@@ -14,6 +14,30 @@ import { useGetUserGames } from '@/hooks/useGetUserGames'
 import { useUserData } from '@/hooks/useUserData'
 import { Game, ThrowData } from '@/types'
 
+const calculateLegsWonWithCheckout = (games, userId, requiredCheckout) => {
+  return games.reduce((totalQualifyingLegs, game) => {
+    if (!game.finished || !game.throwHistory || !game.throwHistory[userId]) {
+      return totalQualifyingLegs
+    }
+
+    const qualifyingLegsInGame = Object.values(
+      game.throwHistory[userId],
+    ).reduce((legCount, leg) => {
+      const lastThrow = leg[leg.length - 1]
+      if (
+        lastThrow &&
+        lastThrow.finalThrow &&
+        lastThrow.score >= requiredCheckout
+      ) {
+        return legCount + 1
+      }
+      return legCount
+    }, 0)
+
+    return totalQualifyingLegs + qualifyingLegsInGame
+  }, 0)
+}
+
 const ProgressBar = ({ progress, completed }) => (
   <View style={styles.progressBarContainer}>
     <LinearGradient
@@ -88,6 +112,16 @@ const calculateAchievementProgress = (achievement, games, userId) => {
         (qualifyingLegs / achievement.requirement.legs) * 100,
         100,
       )
+    case 'legs_won_with_checkout':
+      const qualifyingLegsCheckout = calculateLegsWonWithCheckout(
+        games,
+        userId,
+        achievement.requirement.checkout,
+      )
+      return Math.min(
+        (qualifyingLegsCheckout / achievement.requirement.legs) * 100,
+        100,
+      )
     default:
       return 0
   }
@@ -111,6 +145,14 @@ const AchievementItem = ({ item, games, userId }) => {
         item.requirement.average,
       )
       requirementText = `${qualifyingLegs}/${item.requirement.legs} wygranych legów ze średnią ${item.requirement.average}+`
+      break
+    case 'legs_won_with_checkout':
+      const qualifyingLegsCheckout = calculateLegsWonWithCheckout(
+        games,
+        userId,
+        item.requirement.checkout,
+      )
+      requirementText = `${qualifyingLegsCheckout}/${item.requirement.legs} wygranych legów z checkoutem ${item.requirement.checkout}+`
       break
   }
 
@@ -170,10 +212,12 @@ export default function AchievementsScreen() {
     if (!achievements || !games || !userData) return []
 
     return Object.values(achievements)
-      .filter(
-        (ach) =>
-          ach.requirement.type === 'legs_won' ||
-          ach.requirement.type === 'legs_won_with_average',
+      .filter((ach) =>
+        [
+          'legs_won',
+          'legs_won_with_average',
+          'legs_won_with_checkout',
+        ].includes(ach.requirement.type),
       )
       .map((ach) => {
         const progress = calculateAchievementProgress(ach, games, userData.id)
