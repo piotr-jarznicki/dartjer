@@ -39,6 +39,22 @@ export default function GameScreen() {
   const insets = useSafeAreaInsets()
   const [possibleFinishes, setPossibleFinishes] = useState([[], []])
 
+  const updatePossibleFinishesInDB = useCallback(
+    (newScores) => {
+      const newPossibleFinishes = [
+        findDartFinishes(newScores[0]),
+        findDartFinishes(newScores[1]),
+      ]
+
+      const gameRef = ref(db, `games/${cleanId}`)
+      update(gameRef, {
+        possibleFinishes: newPossibleFinishes,
+        scores: newScores,
+      })
+    },
+    [cleanId],
+  )
+
   useEffect(() => {
     const gameRef = ref(db, `games/${cleanId}`)
 
@@ -102,7 +118,7 @@ export default function GameScreen() {
         setThrowsHistory(data.throwsHistory || [[], []])
         setScoresHistory(data.scoresHistory || [[], []])
         setThrowHistory(data.throwHistory || {})
-
+        setPossibleFinishes(data.possibleFinishes || [[], []])
         if (data.finished) {
           if (data.notification) {
             const { message, forPlayer } = data.notification
@@ -164,10 +180,7 @@ export default function GameScreen() {
     const newScores = [...scores]
     newScores[currentPlayer] -= score
 
-    const newPossibleFinishes = [
-      findDartFinishes(newScores[0]),
-      findDartFinishes(newScores[1]),
-    ]
+    updatePossibleFinishesInDB(newScores)
 
     let newLegs = [...legs]
     let newCurrentPlayer = 1 - currentPlayer
@@ -250,6 +263,8 @@ export default function GameScreen() {
           newScoresHistory[currentPlayer][currentLeg] -= score
         }
         newThrowHistory[currentPlayerId][currentLeg].pop()
+        // Update possible finishes after 'Bust'
+        updatePossibleFinishesInDB(newScores)
       }
 
       updateGameState({
@@ -261,10 +276,8 @@ export default function GameScreen() {
         throwsHistory: newThrowsHistory,
         scoresHistory: newScoresHistory,
         throwHistory: newThrowHistory,
-        possibleFinishes: newPossibleFinishes,
       })
     }
-    setPossibleFinishes(newPossibleFinishes)
     setInput('')
   }, [
     isCurrentUserActive,
@@ -277,6 +290,9 @@ export default function GameScreen() {
     throwsHistory,
     scoresHistory,
     throwHistory,
+    currentPlayer,
+    gameData,
+    updatePossibleFinishesInDB,
   ])
 
   const handleThrowsSelection = (selectedThrows) => {
@@ -352,6 +368,17 @@ export default function GameScreen() {
         }
         newThrowHistory[player.id][nextLeg] = []
       })
+
+      let newPossibleFinishes = [
+        findDartFinishes(newScores[0]),
+        findDartFinishes(newScores[1]),
+      ]
+
+      // Aktualizujemy possibleFinishes w bazie danych
+      const gameRef = ref(db, `games/${cleanId}`)
+      update(gameRef, {
+        possibleFinishes: newPossibleFinishes,
+      })
     } else {
       updatedCurrentPlayer = currentPlayer
       newLegStarter = legStarter
@@ -400,6 +427,7 @@ export default function GameScreen() {
       throwsHistory: newThrowsHistory,
       scoresHistory: newScoresHistory,
       throwHistory: newThrowHistory,
+      possibleFinishes: [[], []],
     }
 
     if (isGameFinished) {
@@ -498,7 +526,7 @@ export default function GameScreen() {
   const handleBackPress = () => {
     Alert.alert(
       'Przerwanie gry',
-      'Czy na pewno chcesz przerwać grę? Ta akcja jest nieodwracalna.',
+      'Czy na pewno chcesz przerwać grę? Będziesz mógł wznowić ją później.',
       [
         {
           text: 'Anuluj',

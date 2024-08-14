@@ -2,16 +2,18 @@ import React from 'react'
 import { StyleSheet, Text, View } from 'react-native'
 
 interface PossibleFinishesProps {
-  finishes: string[]
+  finishes: string[] | undefined
 }
 
 const PossibleFinishes: React.FC<PossibleFinishesProps> = ({ finishes }) => (
   <View style={styles.finishesContainer}>
-    {finishes.map((finish, index) => (
-      <Text key={index} style={styles.finishText}>
-        {finish}
-      </Text>
-    ))}
+    {finishes && finishes.length > 0
+      ? finishes.map((finish, index) => (
+          <Text key={index} style={styles.finishText}>
+            {finish}
+          </Text>
+        ))
+      : null}
   </View>
 )
 
@@ -24,5 +26,10 @@ const styles = StyleSheet.create({
   finishText: {
     color: '#FEAD1D',
     fontSize: 12,
+  },
+  noFinishText: {
+    color: '#888',
+    fontSize: 12,
+    fontStyle: 'italic',
   },
 })

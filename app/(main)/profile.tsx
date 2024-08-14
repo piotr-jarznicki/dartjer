@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import {
   SafeAreaView,
   StyleSheet,
@@ -23,6 +23,12 @@ import ProfileTrophyIcon from '@/assets/icons/profileChampion.svg'
 import LostGameIcon from '@/assets/icons/cancel.svg'
 import AverageScoreIcon from '@/assets/icons/dart.svg'
 import { Href, router } from 'expo-router'
+import TitleProgress from '@/components/TitleProgress'
+import { useGetUserGames } from '@/hooks/useGetUserGames'
+import SaveAchievementsButton from '@/components/SaveAchievementsButton'
+import useGetAchievements from '@/hooks/useGetAchievements'
+import { Game } from '@/types'
+import { usePlayerLegWins } from '@/hooks/usePlayerLegWins'
 
 interface ButtonProps {
   text: string
@@ -40,9 +46,14 @@ const Button: React.FC<ButtonProps> = ({ text, onPress, style, textStyle }) => {
 }
 
 export default function ProfileScreen() {
-  const { userData, loading } = useUserData()
+  const { userData, loading: userLoading } = useUserData()
+  const { games, loading: gamesLoading } = useGetUserGames()
   const averageScore = usePlayerAverageScore()
   const { height } = useWindowDimensions()
+
+  const legWins = usePlayerLegWins(games, userData?.id || '')
+
+  // console.log('legWins', legWins)
 
   const handleLogout = async () => {
     try {
@@ -53,7 +64,7 @@ export default function ProfileScreen() {
     }
   }
 
-  if (loading) {
+  if (userLoading || gamesLoading) {
     return (
       <SafeAreaView style={styles.container}>
         <ActivityIndicator size='large' color='#FFF' />
@@ -82,7 +93,6 @@ export default function ProfileScreen() {
       >
         <View style={styles.content}>
           <View style={styles.topSection}>
-            <Text style={styles.heading}>Profil</Text>
             <UserAvatar />
             <Text style={styles.nickname}>{userData.nickname}</Text>
             <View style={styles.averageScoreSection}>
@@ -93,6 +103,7 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
+            {/* <SaveAchievementsButton /> */}
             <View style={styles.statsSection}>
               <Text style={styles.sectionTitle}>Statystyki</Text>
               <View style={styles.statsContainer}>
@@ -112,6 +123,19 @@ export default function ProfileScreen() {
                   <Text style={styles.statLabel}>Przegrane</Text>
                 </View>
               </View>
+            </View>
+
+            <View style={styles.achievementsSection}>
+              <Text style={styles.sectionTitle}>Osiągnięcia</Text>
+              <TouchableOpacity
+                style={styles.achievementsButton}
+                onPress={() => router.navigate('/achievements' as Href)}
+              >
+                {/* <AchievementsIcon width={24} height={24} fill={'#FFD700'} /> */}
+                <Text style={styles.achievementsButtonText}>
+                  Zobacz wszystkie osiągnięcia
+                </Text>
+              </TouchableOpacity>
             </View>
           </View>
 
@@ -137,7 +161,8 @@ const styles = StyleSheet.create({
   content: {
     flex: 1,
     paddingHorizontal: 20,
-    paddingBottom: 20,
+    paddingBottom: 120,
+    marginTop: 20,
   },
   topSection: {
     alignItems: 'center',
@@ -175,7 +200,8 @@ const styles = StyleSheet.create({
     color: '#FFF',
     fontFamily: 'Inter-Bold',
     fontSize: 18,
-    marginBottom: 16,
+    marginBottom: 20,
+    alignSelf: 'center',
   },
   statsContainer: {
     flexDirection: 'row',
@@ -244,5 +270,29 @@ const styles = StyleSheet.create({
     color: 'white',
     fontFamily: 'Inter-Bold',
     fontSize: 28,
+  },
+
+  achievementsSection: {
+    backgroundColor: '#1E1E1E',
+    borderRadius: 10,
+    padding: 16,
+    marginVertical: 10,
+    width: '100%',
+  },
+  achievementsButton: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'center',
+    backgroundColor: '#2C2C2C',
+    padding: 12,
+    borderRadius: 8,
+    borderWidth: 1,
+    borderColor: '#4A4A4A',
+  },
+  achievementsButtonText: {
+    color: '#FFD700',
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 16,
+    marginLeft: 8,
   },
 })

@@ -1,4 +1,5 @@
 import {
+  ActivityIndicator,
   Alert,
   SafeAreaView,
   StyleSheet,
@@ -25,6 +26,7 @@ export default function RegisterForm() {
   const [password, setPassword] = useState('')
   const [nickname, setNickname] = useState('')
   const [errors, setErrors] = useState<FormErrors>({})
+  const [isLoading, setIsLoading] = useState(false)
 
   const validate = () => {
     let isValid = true
@@ -57,6 +59,7 @@ export default function RegisterForm() {
 
   const handleRegister = () => {
     if (validate()) {
+      setIsLoading(true)
       createUserWithEmailAndPassword(auth, email, password)
         .then((userCredential) => {
           const user = userCredential.user
@@ -106,7 +109,7 @@ export default function RegisterForm() {
               errorMessage = 'Hasło jest za słabe'
               break
           }
-
+          setIsLoading(false)
           Alert.alert('Błąd', errorMessage)
         })
     }
@@ -123,6 +126,7 @@ export default function RegisterForm() {
             placeholder='Wpisz swój pseudonim'
             keyboardType='default'
             placeholderTextColor='#666666'
+            editable={!isLoading}
           />
           {errors.nickname && (
             <Text style={styles.errorText}>{errors.nickname}</Text>
@@ -137,6 +141,7 @@ export default function RegisterForm() {
             placeholder='Wpisz swój e-mail'
             keyboardType='email-address'
             placeholderTextColor='#666666'
+            editable={!isLoading}
           />
           {errors.email && <Text style={styles.errorText}>{errors.email}</Text>}
         </View>
@@ -150,6 +155,7 @@ export default function RegisterForm() {
             keyboardType='default'
             secureTextEntry={true}
             placeholderTextColor='#666666'
+            editable={!isLoading}
           />
           {errors.password && (
             <Text style={styles.errorText}>{errors.password}</Text>
@@ -159,7 +165,11 @@ export default function RegisterForm() {
         <View style={styles.loginButtonContainer}>
           <CustomLink href='/(auth)'>Masz już konto? Zaloguj się</CustomLink>
         </View>
-        <Button text='Zarejestruj' onPress={handleRegister} />
+        {isLoading ? (
+          <ActivityIndicator size='large' color='#15BE77' />
+        ) : (
+          <Button text='Zarejestruj' onPress={handleRegister} />
+        )}
       </SafeAreaView>
     </KeyboardAwareScrollView>
   )

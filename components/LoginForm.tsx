@@ -1,4 +1,11 @@
-import { SafeAreaView, StyleSheet, Text, TextInput, View } from 'react-native'
+import {
+  ActivityIndicator,
+  SafeAreaView,
+  StyleSheet,
+  Text,
+  TextInput,
+  View,
+} from 'react-native'
 import { useRef, useState } from 'react'
 import AuthenticationButton from '@/components/AuthenticationButton'
 import CustomLink from '@/components/Link'
@@ -7,11 +14,13 @@ import { signInWithEmailAndPassword } from 'firebase/auth'
 import { Href, router } from 'expo-router'
 import { KeyboardAwareScrollView } from 'react-native-keyboard-aware-scroll-view'
 import { auth } from '@/services/firebase/config'
+import { set } from 'firebase/database'
 
 export default function LoginForm() {
   const [credentials, setCredentials] = useState({ email: '', password: '' })
   const [errors, setErrors] = useState({ email: '', password: '' })
   const passwordInputRef = useRef<TextInput | null>(null)
+  const [isLoading, setIsLoading] = useState(false)
 
   const validateEmail = (email: string) => {
     const re = /\S+@\S+\.\S+/
@@ -31,6 +40,7 @@ export default function LoginForm() {
       validateEmail(credentials.email) &&
       validatePassword(credentials.password)
     ) {
+      setIsLoading(true)
       try {
         await signInWithEmailAndPassword(
           auth,
@@ -56,6 +66,7 @@ export default function LoginForm() {
           : 'Hasło musi mieć co najmniej 6 znaków',
       })
     }
+    setIsLoading(false)
   }
 
   return (
@@ -81,6 +92,7 @@ export default function LoginForm() {
               blurOnSubmit={false}
               placeholderTextColor='#666666'
               accessibilityLabel='Pole wprowadzania adresu e-mail'
+              editable={!isLoading}
             />
             {errors.email ? (
               <Text style={styles.errorText}>{errors.email}</Text>
@@ -100,6 +112,7 @@ export default function LoginForm() {
               onSubmitEditing={handleLogin}
               placeholderTextColor='#666666'
               accessibilityLabel='Pole wprowadzania hasła'
+              editable={!isLoading}
             />
             {errors.password ? (
               <Text style={styles.errorText}>{errors.password}</Text>
@@ -122,7 +135,11 @@ export default function LoginForm() {
             ))}
           </View>
 
-          <Button text='Zaloguj' onPress={handleLogin} />
+          {isLoading ? (
+            <ActivityIndicator size='large' color='#15BE77' />
+          ) : (
+            <Button text='Zaloguj' onPress={handleLogin} />
+          )}
         </View>
       </SafeAreaView>
     </KeyboardAwareScrollView>

@@ -15,10 +15,18 @@ import { Game } from '@/types'
 export default function GamesScreen() {
   const { games, loading, error } = useGetUserGames()
 
+  const decideRedirect = (game: Game) => {
+    if (game.finished) {
+      router.navigate(`/(main)/gamePreview/${game.id}` as Href)
+    } else {
+      router.navigate(`/(game)/gameScreen/${game?.id}` as Href)
+    }
+  }
+
   const renderGameItem = ({ item }: { item: Game }) => (
     <TouchableOpacity
       style={styles.gameItem}
-      onPress={() => router.navigate(`/(main)/gamePreview/${item.id}` as Href)}
+      onPress={() => decideRedirect(item)}
     >
       <View style={styles.gameInfo}>
         <Text style={styles.gameTitle}>
@@ -71,7 +79,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#0D0D0D',
     width: '100%',
     height: '100%',
-    // padding: 20,
   },
   heading: {
     color: '#FFF',
@@ -83,7 +90,7 @@ const styles = StyleSheet.create({
     alignSelf: 'center',
   },
   listContainer: {
-    paddingBottom: 20,
+    paddingBottom: 80,
     paddingHorizontal: 15,
   },
   gameItem: {
