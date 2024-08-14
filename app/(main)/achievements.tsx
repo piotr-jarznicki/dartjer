@@ -14,6 +14,10 @@ import { useGetUserGames } from '@/hooks/useGetUserGames'
 import { useUserData } from '@/hooks/useUserData'
 import { Game, ThrowData } from '@/types'
 
+const calculateMatchesWon = (games, userId) => {
+  return games.filter((game) => game.winner && game.winner.id === userId).length
+}
+
 const calculateTotalAverage = (games, userId) => {
   let totalScore = 0
   let totalThrowObjects = 0
@@ -145,6 +149,9 @@ const calculateAchievementProgress = (achievement, games, userId) => {
     case 'total_average':
       const totalAverage = calculateTotalAverage(games, userId)
       return Math.min((totalAverage / achievement.requirement.value) * 100, 100)
+    case 'matches_won':
+      const matchesWon = calculateMatchesWon(games, userId)
+      return Math.min((matchesWon / achievement.requirement.value) * 100, 100)
     default:
       return 0
   }
@@ -182,6 +189,10 @@ const AchievementItem = ({ item, games, userId }) => {
       requirementText = `Średnia: ${totalAverage.toFixed(2)}/${
         item.requirement.value
       }`
+      break
+    case 'matches_won':
+      const matchesWon = calculateMatchesWon(games, userId)
+      requirementText = `${matchesWon}/${item.requirement.value} wygranych meczów`
       break
   }
 
@@ -247,6 +258,7 @@ export default function AchievementsScreen() {
           'legs_won_with_average',
           'legs_won_with_checkout',
           'total_average',
+          'matches_won',
         ].includes(ach.requirement.type),
       )
       .map((ach) => {
