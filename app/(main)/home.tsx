@@ -5,8 +5,9 @@ import HomePlayTileButton from '@/components/HomePlayTileButton'
 import HomeGreeting from '@/components/HomeGreeting'
 import GamesCarousel from '@/components/GamesCarousel'
 import { router } from 'expo-router'
-
+import { useAchievementsUpdate } from '@/hooks/useAchievementsUpdate'
 export default function HomeScreen() {
+  useAchievementsUpdate()
   const handleSeeMorePress = () => {
     router.navigate('/games')
   }

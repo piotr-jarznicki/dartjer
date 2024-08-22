@@ -1,9 +1,10 @@
 import { useState, useEffect } from 'react'
 import { ref, onValue, off } from 'firebase/database'
 import { db } from '@/services/firebase/config'
+import { Achievement } from '@/types'
 
 const useGetAchievements = () => {
-  const [achievements, setAchievements] = useState(null)
+  const [achievements, setAchievements] = useState<Achievement[] | []>([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
 
@@ -16,7 +17,7 @@ const useGetAchievements = () => {
       if (data) {
         setAchievements(data)
       } else {
-        setAchievements(null)
+        setAchievements([])
       }
       setLoading(false)
     }

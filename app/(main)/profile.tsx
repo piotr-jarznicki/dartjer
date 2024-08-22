@@ -9,6 +9,7 @@ import {
   TouchableOpacity,
   ScrollView,
   useWindowDimensions,
+  FlatList,
 } from 'react-native'
 import { Text } from 'react-native'
 import BackButton from '@/components/BackButton'
@@ -23,13 +24,9 @@ import ProfileTrophyIcon from '@/assets/icons/profileChampion.svg'
 import LostGameIcon from '@/assets/icons/cancel.svg'
 import AverageScoreIcon from '@/assets/icons/dart.svg'
 import { Href, router } from 'expo-router'
-import TitleProgress from '@/components/TitleProgress'
-import { useGetUserGames } from '@/hooks/useGetUserGames'
-import SaveAchievementsButton from '@/components/SaveAchievementsButton'
 import useGetAchievements from '@/hooks/useGetAchievements'
-import { Game } from '@/types'
-import { usePlayerLegWins } from '@/hooks/usePlayerLegWins'
-
+import { Ionicons } from '@expo/vector-icons'
+import { Achievement } from '@/types'
 interface ButtonProps {
   text: string
   onPress: () => void
@@ -47,13 +44,20 @@ const Button: React.FC<ButtonProps> = ({ text, onPress, style, textStyle }) => {
 
 export default function ProfileScreen() {
   const { userData, loading: userLoading } = useUserData()
-  const { games, loading: gamesLoading } = useGetUserGames()
   const averageScore = usePlayerAverageScore()
   const { height } = useWindowDimensions()
 
-  const legWins = usePlayerLegWins(games, userData?.id || '')
+  const { achievements, loading: achievementsLoading } = useGetAchievements()
 
-  // console.log('legWins', legWins)
+  const userAchievements = useMemo(() => {
+    if (!userData?.achievements || !achievements) return []
+    return (
+      userData.achievements
+        // @ts-ignore
+        .map((id) => achievements[id])
+        .filter((achievement) => achievement != null)
+    )
+  }, [userData, achievements])
 
   const handleLogout = async () => {
     try {
@@ -64,7 +68,7 @@ export default function ProfileScreen() {
     }
   }
 
-  if (userLoading || gamesLoading) {
+  if (userLoading || achievementsLoading) {
     return (
       <SafeAreaView style={styles.container}>
         <ActivityIndicator size='large' color='#FFF' />
@@ -81,6 +85,36 @@ export default function ProfileScreen() {
   }
 
   const gamesLost = userData.gamesPlayed - userData.gamesWon
+
+  const getAchievementIcon = (achievementType: string) => {
+    switch (achievementType) {
+      case 'legs_won':
+        return 'trophy'
+      case 'legs_won_with_average':
+        return 'stats-chart'
+      case 'legs_won_with_checkout':
+        return 'checkmark-circle'
+      case 'total_average':
+        return 'trending-up'
+      case 'matches_won':
+        return 'medal'
+      case 'score_count':
+        return 'repeat'
+      default:
+        return 'ribbon'
+    }
+  }
+
+  const renderAchievementItem = ({ item }: { item: Achievement }) => (
+    <View style={styles.achievementItem}>
+      <Ionicons
+        name={getAchievementIcon(item.requirement.type)}
+        size={24}
+        color='#FFFFFF'
+      />
+      <Text style={styles.achievementTitle}>{item.title}</Text>
+    </View>
+  )
 
   return (
     <SafeAreaView style={styles.container}>
@@ -103,7 +137,6 @@ export default function ProfileScreen() {
                 </Text>
               </View>
             </View>
-            {/* <SaveAchievementsButton /> */}
             <View style={styles.statsSection}>
               <Text style={styles.sectionTitle}>Statystyki</Text>
               <View style={styles.statsContainer}>
@@ -127,11 +160,18 @@ export default function ProfileScreen() {
 
             <View style={styles.achievementsSection}>
               <Text style={styles.sectionTitle}>Osiągnięcia</Text>
+              <FlatList
+                data={userAchievements}
+                renderItem={renderAchievementItem}
+                keyExtractor={(item) => item.id}
+                numColumns={2}
+                columnWrapperStyle={styles.achievementRow}
+              />
+
               <TouchableOpacity
                 style={styles.achievementsButton}
                 onPress={() => router.navigate('/achievements' as Href)}
               >
-                {/* <AchievementsIcon width={24} height={24} fill={'#FFD700'} /> */}
                 <Text style={styles.achievementsButtonText}>
                   Zobacz wszystkie osiągnięcia
                 </Text>
@@ -279,20 +319,49 @@ const styles = StyleSheet.create({
     marginVertical: 10,
     width: '100%',
   },
+  achievementRow: {
+    justifyContent: 'space-between',
+  },
+  achievementItem: {
+    backgroundColor: '#2C2C2C',
+    borderRadius: 8,
+    padding: 12,
+    marginBottom: 10,
+    width: '48%',
+    alignItems: 'center',
+    justifyContent: 'center',
+    height: 100,
+    elevation: 3,
+    shadowColor: '#000',
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.1,
+    shadowRadius: 4,
+  },
+  achievementTitle: {
+    color: '#FFFFFF',
+    fontFamily: 'Inter-SemiBold',
+    fontSize: 12,
+    textAlign: 'center',
+    marginTop: 8,
+  },
   achievementsButton: {
     flexDirection: 'row',
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#2C2C2C',
+    backgroundColor: '#3C3C3C',
     padding: 12,
     borderRadius: 8,
-    borderWidth: 1,
-    borderColor: '#4A4A4A',
+    marginTop: 16,
   },
   achievementsButtonText: {
-    color: '#FFD700',
+    color: '#FFFFFF',
     fontFamily: 'Inter-SemiBold',
     fontSize: 16,
-    marginLeft: 8,
+  },
+  achievementsContainer: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    paddingBottom: 10,
   },
 })

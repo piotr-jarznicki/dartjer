@@ -40,5 +40,5 @@ export const useUserData = () => {
     }
   }, [user])
 
-  return { userData, loading, error }
+  return { userData, loading, setUserData, error }
 }

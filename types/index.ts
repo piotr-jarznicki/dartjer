@@ -17,6 +17,8 @@ export interface User {
     hasNewInvitation: boolean
     currentGameId: string | null
   }
+  achievements: Achievement[]
+  achievementsNotifications: AchievementNotification[]
 }
 
 export interface Player {
@@ -68,3 +70,25 @@ export interface Game {
 }
 
 export type GameInvitation = Game | null
+
+export interface Achievement {
+  description: string
+  id: string
+  title: string
+  requirement: {
+    type: string
+    value: number
+    average?: number
+    legs?: number
+    count?: number
+    checkout?: number
+    score?: number
+  }
+}
+
+export interface AchievementNotification {
+  achievementId: string
+  date: string
+  read: boolean
+  achievement: Achievement
+}

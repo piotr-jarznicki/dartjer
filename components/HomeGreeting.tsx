@@ -1,17 +1,30 @@
-import { StyleSheet } from 'react-native'
+import { StyleSheet, TouchableOpacity } from 'react-native'
 import { Text, View } from 'react-native'
 import { useUserData } from '@/hooks/useUserData'
 import NotificationIcon from '@/assets/icons/notification.svg'
+import { router } from 'expo-router'
 
 const HomeGreeting = () => {
   const { userData } = useUserData()
 
+  const handleNotificationPress = () => {
+    router.navigate('/notifications')
+  }
+
+  const hasNewNotifications =
+    userData?.achievementsNotifications &&
+    userData.achievementsNotifications.some((notif) => !notif.read)
+
   return (
     <View style={styles.greetingContainer}>
       <Text style={styles.greetingText}>Cześć, {userData?.nickname}!</Text>
-      <View style={styles.notificationIconContainer}>
+      <TouchableOpacity
+        style={[styles.notificationIconContainer]}
+        onPress={handleNotificationPress}
+      >
         <NotificationIcon />
-      </View>
+        {hasNewNotifications && <View style={styles.notificationDot} />}
+      </TouchableOpacity>
     </View>
   )
 }
@@ -36,5 +49,15 @@ const styles = StyleSheet.create({
     fontFamily: 'Inter-Bold',
     fontSize: 24,
     letterSpacing: 1,
+  },
+
+  notificationDot: {
+    position: 'absolute',
+    top: 10,
+    right: 10,
+    width: 8,
+    height: 8,
+    borderRadius: 4,
+    backgroundColor: '#FF8E4C',
   },
 })
