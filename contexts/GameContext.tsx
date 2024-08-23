@@ -33,7 +33,6 @@ interface StepOneGame {
   createdAt: any
   started: boolean
   finished: boolean
-  invitation: string
 }
 
 const GameContext = createContext<GameContextType | undefined>(undefined)
@@ -54,7 +53,6 @@ export const GameProvider: React.FC<GameProviderProps> = ({ children }) => {
     createdAt: null,
     started: false,
     finished: false,
-    invitation: 'not-seen',
   })
   const [gameJustEnded, setGameJustEnded] = useState<boolean>(false)
 
@@ -101,7 +99,6 @@ export const GameProvider: React.FC<GameProviderProps> = ({ children }) => {
         createdAt: serverTimestamp(),
         started: false,
         finished: false,
-        invitation: 'not-seen',
         ...gameData,
       }
 

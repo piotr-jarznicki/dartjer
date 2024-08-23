@@ -115,23 +115,6 @@ export default function CreateGameScreen() {
     return unsubscribe
   }
 
-  // useEffect(() => {
-  //   let unsubscribe: (() => void) | undefined
-
-  //   if (invitedPlayerId && userData?.userStatus?.currentGameId) {
-  //     unsubscribe = listenForGameStart(
-  //       invitedPlayerId,
-  //       userData.userStatus.currentGameId,
-  //     )
-  //   }
-
-  //   return () => {
-  //     if (unsubscribe) {
-  //       unsubscribe()
-  //     }
-  //   }
-  // }, [invitedPlayerId, userData?.userStatus?.currentGameId])
-
   const isStartButtonDisabled =
     !game || !game.players || game.players.length !== 2
 

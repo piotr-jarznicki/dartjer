@@ -166,6 +166,7 @@ export default function ProfileScreen() {
                 keyExtractor={(item) => item.id}
                 numColumns={2}
                 columnWrapperStyle={styles.achievementRow}
+                scrollEnabled={false}
               />
 
               <TouchableOpacity

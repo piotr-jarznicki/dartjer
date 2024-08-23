@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useEffect, useRef } from 'react'
 import {
   View,
   Text,
@@ -6,6 +6,7 @@ import {
   ScrollView,
   ActivityIndicator,
   TouchableOpacity,
+  Animated,
 } from 'react-native'
 import { router, useLocalSearchParams } from 'expo-router'
 import { useGameData } from '@/hooks/useGameData'
@@ -33,6 +34,44 @@ const getHighestCheckout = (playerThrows: any) => {
   return highestCheckout
 }
 
+interface FlamingTextProps {
+  children: React.ReactNode
+}
+
+const FlamingText = ({ children }: FlamingTextProps) => {
+  const fadeAnim = useRef(new Animated.Value(0.3)).current
+
+  useEffect(() => {
+    Animated.loop(
+      Animated.sequence([
+        Animated.timing(fadeAnim, {
+          toValue: 1,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+        Animated.timing(fadeAnim, {
+          toValue: 0.3,
+          duration: 500,
+          useNativeDriver: true,
+        }),
+      ]),
+    ).start()
+  }, [fadeAnim])
+
+  return (
+    <Animated.Text
+      style={[
+        styles.flamingText,
+        {
+          opacity: fadeAnim,
+        },
+      ]}
+    >
+      {children}
+    </Animated.Text>
+  )
+}
+
 export default function GamePreviewScreen() {
   const { gamePreviewId } = useLocalSearchParams()
   const { gameData, loading, error } = useGameData(gamePreviewId as string)
@@ -52,6 +91,17 @@ export default function GamePreviewScreen() {
   const highestCheckouts = gameData.players.map((player) =>
     getHighestCheckout(gameData.throwHistory[player.id]),
   )
+
+  const renderScore = (score: number) => {
+    if (score === 180) {
+      return <FlamingText>{score}</FlamingText>
+    }
+    return (
+      <Text style={[styles.tableCell, { color: getScoreColor(score) }]}>
+        {score}
+      </Text>
+    )
+  }
 
   return (
     <View style={styles.container}>
@@ -108,9 +158,7 @@ export default function GamePreviewScreen() {
           <Text style={styles.sectionTitle}>Wyniki Końcowe</Text>
           {gameData.players.map((player, index) => (
             <Text key={player.id} style={styles.text}>
-              {player.nickname}:{' '}
-              <Text style={styles.highlight}>{gameData.scores[index]}</Text>{' '}
-              (Legi:{' '}
+              {player.nickname}: Legi:{' '}
               <Text style={styles.highlight}>{gameData.legs[index]}</Text>,
               Najwyższy Checkout:{' '}
               <Text style={styles.highlight}>
@@ -120,7 +168,6 @@ export default function GamePreviewScreen() {
               <Text style={styles.highlight}>
                 {gameData.averages[index].toFixed(2)}
               </Text>
-              )
             </Text>
           ))}
         </View>
@@ -138,31 +185,18 @@ export default function GamePreviewScreen() {
                       <View style={styles.tableHeader}>
                         <Text style={styles.tableHeaderCell}>Rzut</Text>
                         <Text style={styles.tableHeaderCell}>Wynik</Text>
-                        <Text style={styles.tableHeaderCell}>Detale</Text>
                       </View>
                       {throws.map((throwData, index) => {
                         const isLastThrow = index === throws.length - 1
                         const throwNumber =
                           isLastThrow && throwData.finalThrow
-                            ? index * 3 + throwData.actualThrows
+                            ? index * 3 + throwData.actualThrows!
                             : (index + 1) * 3
 
                         return (
                           <View key={index} style={styles.tableRow}>
                             <Text style={styles.tableCell}>{throwNumber}</Text>
-                            <Text
-                              style={[
-                                styles.tableCell,
-                                { color: getScoreColor(throwData.score) },
-                              ]}
-                            >
-                              {throwData.score}
-                            </Text>
-                            <Text style={styles.tableCell}>
-                              {throwData.finalThrow
-                                ? `Końcowy (${throwData.actualThrows} lotek)`
-                                : ''}
-                            </Text>
+                            {renderScore(throwData.score)}
                           </View>
                         )
                       })}
@@ -193,7 +227,6 @@ const styles = StyleSheet.create({
     color: '#ffffff',
     fontSize: 18,
   },
-
   title: {
     fontSize: 28,
     fontWeight: 'bold',
@@ -275,5 +308,13 @@ const styles = StyleSheet.create({
     fontSize: 18,
     textAlign: 'center',
     marginTop: 20,
+  },
+  flamingText: {
+    flex: 1,
+    padding: 10,
+    color: '#FF4500',
+    fontWeight: 'bold',
+    fontSize: 16,
+    textAlign: 'center',
   },
 })

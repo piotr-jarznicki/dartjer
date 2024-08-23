@@ -59,7 +59,6 @@ export interface Game {
   creatorId: string
   id: string
   createdAt: number | null | object
-  invitation: 'not-seen' | 'seen'
   finishedAt: number | null
   winner?: Player
   throwHistory: {

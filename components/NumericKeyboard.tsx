@@ -1,12 +1,15 @@
-import React from 'react'
+import React, { useState, useRef } from 'react'
 import {
   StyleSheet,
   Text,
   View,
   TouchableOpacity,
   Dimensions,
+  Modal,
+  Pressable,
 } from 'react-native'
 import CheckIcon from '@/assets/icons/check-icon.svg'
+import { Calculator } from './Calculator'
 
 interface NumericKeyboardProps {
   onKeyPress: (key: string) => void
@@ -25,6 +28,9 @@ const NumericKeyboard = ({
   input,
   isDisabled,
 }: NumericKeyboardProps) => {
+  const [isCalculatorVisible, setIsCalculatorVisible] = useState(false)
+  const longPressTimer = useRef<NodeJS.Timeout | null>(null)
+
   const keys = ['1', '2', '3', '4', '5', '6', '7', '8', '9', 'C', '0', 'check']
 
   const handleKeyPress = (key: string) => {
@@ -32,6 +38,20 @@ const NumericKeyboard = ({
     if (key === 'C') onClear()
     else if (key === 'check') onSubmit()
     else onKeyPress(key)
+  }
+
+  const handleLongPress = () => {
+    setIsCalculatorVisible(true)
+  }
+
+  const handlePressIn = () => {
+    longPressTimer.current = setTimeout(handleLongPress, 300)
+  }
+
+  const handlePressOut = () => {
+    if (longPressTimer.current) {
+      clearTimeout(longPressTimer.current)
+    }
   }
 
   const renderKey = (key: string) => {
@@ -44,6 +64,24 @@ const NumericKeyboard = ({
           disabled={isDisabled}
         >
           <CheckIcon width={24} height={24} fill='#FFF' />
+        </TouchableOpacity>
+      )
+    }
+
+    if (key === 'C') {
+      return (
+        <TouchableOpacity
+          key={key}
+          style={[styles.key]}
+          onPress={() => handleKeyPress(key)}
+          onLongPress={handleLongPress}
+          onPressIn={handlePressIn}
+          onPressOut={handlePressOut}
+          disabled={isDisabled}
+        >
+          <Text style={[styles.keyText, isDisabled && styles.disabledKeyText]}>
+            {key}
+          </Text>
         </TouchableOpacity>
       )
     }
@@ -68,6 +106,20 @@ const NumericKeyboard = ({
         <Text style={styles.inputText}>{input}</Text>
       </View>
       <View style={styles.keyboard}>{keys.map(renderKey)}</View>
+      <Modal
+        visible={isCalculatorVisible}
+        transparent={true}
+        animationType='slide'
+      >
+        <Pressable
+          style={styles.modalOverlay}
+          onPress={() => setIsCalculatorVisible(false)}
+        >
+          <View style={styles.modalContent}>
+            <Calculator onClose={() => setIsCalculatorVisible(false)} />
+          </View>
+        </Pressable>
+      </Modal>
     </View>
   )
 }
@@ -102,7 +154,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-
   disabledKeyText: {
     color: '#999',
   },
@@ -120,5 +171,58 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     alignItems: 'center',
     backgroundColor: '#161616',
+  },
+  modalOverlay: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: 'rgba(0, 0, 0, 0.5)',
+  },
+
+  calculator: {
+    width: '100%',
+  },
+  calculatorDisplay: {
+    backgroundColor: '#333',
+    color: '#FFF',
+    fontSize: 24,
+    padding: 10,
+    textAlign: 'right',
+    marginBottom: 10,
+    borderRadius: SCREEN_WIDTH * 0.02,
+  },
+  calculatorKeypad: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  calculatorKey: {
+    width: '30%',
+    aspectRatio: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    backgroundColor: '#161616',
+    margin: '1.5%',
+    borderRadius: SCREEN_WIDTH * 0.02,
+  },
+  calculatorKeyText: {
+    color: '#FFF',
+    fontSize: 24,
+    fontWeight: 'bold',
+  },
+  calculatorOperatorKey: {
+    backgroundColor: '#15BE77',
+  },
+  calculatorClearKey: {
+    backgroundColor: '#FF3B30',
+  },
+  calculatorSpecialKeyText: {
+    color: '#FFF',
+  },
+  modalContent: {
+    backgroundColor: '#242424',
+    padding: 20,
+    borderRadius: 10,
+    width: '80%',
   },
 })
