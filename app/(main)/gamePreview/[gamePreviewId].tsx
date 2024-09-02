@@ -18,6 +18,29 @@ const getScoreColor = (score: number) => {
   return '#e0e0e0'
 }
 
+const calculateLegAverage = (throws: any[]) => {
+  const totalDarts = throws.reduce((sum, throwData) => {
+    if (throwData.finalThrow) {
+      return sum + (throwData.actualThrows || 3)
+    }
+    return sum + 3
+  }, 0)
+
+  const totalScore = throws.reduce((sum, throwData) => sum + throwData.score, 0)
+
+  // Obliczamy średnią: (zdobyte punkty / ilość użytych lotek) * 3
+  return ((totalScore / totalDarts) * 3).toFixed(2)
+}
+
+const calculateFirstNineAverage = (throws: any[]) => {
+  const firstNine = throws.slice(0, 3)
+  const totalScore = firstNine.reduce(
+    (sum, throwData) => sum + throwData.score,
+    0,
+  )
+  return (totalScore / 3).toFixed(2)
+}
+
 const getHighestCheckout = (playerThrows: any) => {
   let highestCheckout = 0
   // @ts-ignore
@@ -103,6 +126,12 @@ export default function GamePreviewScreen() {
     )
   }
 
+  const firstNineAverages = gameData.players.map((player) => {
+    const playerThrows = gameData.throwHistory[player.id]
+    const firstLegThrows = playerThrows[0] || []
+    return calculateFirstNineAverage(firstLegThrows)
+  })
+
   return (
     <View style={styles.container}>
       <TouchableOpacity style={styles.backButton} onPress={() => router.back()}>
@@ -122,53 +151,41 @@ export default function GamePreviewScreen() {
         </View>
 
         <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Szczegóły Gry</Text>
-          <Text style={styles.text}>
-            Wynik początkowy:{' '}
-            <Text style={styles.highlight}>{gameData.startingScore}</Text>
-          </Text>
-          <Text style={styles.text}>
-            Długość gry:{' '}
-            <Text style={styles.highlight}>{gameData.gameLength} legów</Text>
-          </Text>
-          <Text style={styles.text}>
-            Data rozpoczęcia:{' '}
-            <Text style={styles.highlight}>
-              {convertTimestampToPolishDate(gameData.createdAt as number, true)}
-            </Text>
-          </Text>
-          <Text style={styles.text}>
-            Data zakończenia:{' '}
-            <Text style={styles.highlight}>
-              {convertTimestampToPolishDate(
-                gameData.finishedAt as number,
-                true,
-              )}
-            </Text>
-          </Text>
-          {gameData.winner && (
-            <Text style={styles.text}>
-              Zwycięzca:{' '}
-              <Text style={styles.highlight}>{gameData.winner.nickname}</Text>
-            </Text>
-          )}
-        </View>
-
-        <View style={styles.section}>
           <Text style={styles.sectionTitle}>Wyniki Końcowe</Text>
           {gameData.players.map((player, index) => (
-            <Text key={player.id} style={styles.text}>
-              {player.nickname}: Legi:{' '}
-              <Text style={styles.highlight}>{gameData.legs[index]}</Text>,
-              Najwyższy Checkout:{' '}
-              <Text style={styles.highlight}>
-                {highestCheckouts[index] || 'Brak'}
-              </Text>
-              , Średnia:{' '}
-              <Text style={styles.highlight}>
-                {gameData.averages[index].toFixed(2)}
-              </Text>
-            </Text>
+            <View key={player.id} style={styles.playerResultCard}>
+              <Text style={styles.playerResultName}>{player.nickname}</Text>
+              <View style={styles.playerResultGrid}>
+                <View style={styles.playerResultItem}>
+                  <Text style={styles.playerResultLabel}>Legi</Text>
+                  <Text style={styles.playerResultValue}>
+                    {gameData.legs[index]}
+                  </Text>
+                </View>
+                <View style={styles.playerResultItem}>
+                  <Text style={styles.playerResultLabel}>
+                    Najwyższy Checkout
+                  </Text>
+                  <Text style={styles.playerResultValue}>
+                    {highestCheckouts[index] || 'Brak'}
+                  </Text>
+                </View>
+                <View style={styles.playerResultItem}>
+                  <Text style={styles.playerResultLabel}>Średnia</Text>
+                  <Text style={styles.playerResultValue}>
+                    {gameData.averages[index].toFixed(2)}
+                  </Text>
+                </View>
+                <View style={styles.playerResultItem}>
+                  <Text style={styles.playerResultLabel}>
+                    Średnia pierwszych 9
+                  </Text>
+                  <Text style={styles.playerResultValue}>
+                    {firstNineAverages[index]}
+                  </Text>
+                </View>
+              </View>
+            </View>
           ))}
         </View>
 
@@ -181,6 +198,9 @@ export default function GamePreviewScreen() {
                 ([leg, throws]) => (
                   <View key={leg} style={styles.legThrows}>
                     <Text style={styles.legTitle}>Leg {parseInt(leg) + 1}</Text>
+                    <Text style={[styles.highlight, styles.averageText]}>
+                      Średnia dla 3 lotek: {calculateLegAverage(throws)}
+                    </Text>
                     <View style={styles.table}>
                       <View style={styles.tableHeader}>
                         <Text style={styles.tableHeaderCell}>Rzut</Text>
@@ -272,7 +292,7 @@ const styles = StyleSheet.create({
   legTitle: {
     fontWeight: 'bold',
     color: '#ffffff',
-    fontSize: 16,
+    fontSize: 18,
     marginBottom: 5,
   },
   table: {
@@ -316,5 +336,39 @@ const styles = StyleSheet.create({
     fontWeight: 'bold',
     fontSize: 16,
     textAlign: 'center',
+  },
+
+  averageText: {
+    marginVertical: 10,
+  },
+  playerResultCard: {
+    backgroundColor: '#2a2a2a',
+    borderRadius: 10,
+    padding: 15,
+    marginBottom: 15,
+  },
+  playerResultName: {
+    fontSize: 18,
+    fontWeight: 'bold',
+    color: '#ffffff',
+    marginBottom: 10,
+  },
+  playerResultGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+  },
+  playerResultItem: {
+    width: '48%',
+    marginBottom: 10,
+  },
+  playerResultLabel: {
+    color: '#b0b0b0',
+    fontSize: 14,
+  },
+  playerResultValue: {
+    color: '#ffffff',
+    fontSize: 16,
+    fontWeight: 'bold',
   },
 })

@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useMemo } from 'react'
 import {
   SafeAreaView,
   StyleSheet,
@@ -14,6 +14,14 @@ import { Game } from '@/types'
 
 export default function GamesScreen() {
   const { games, loading, error } = useGetUserGames()
+
+  const sortedGames = useMemo(() => {
+    return [...games].sort((a, b) => {
+      return (
+        new Date(b.finishedAt!).getTime() - new Date(a.finishedAt!).getTime()
+      )
+    })
+  }, [games])
 
   const decideRedirect = (game: Game) => {
     if (game.finished) {
@@ -33,8 +41,7 @@ export default function GamesScreen() {
           {item.players[0].nickname} vs {item.players[1].nickname}
         </Text>
         <Text style={styles.gameDate}>
-          {/* @ts-ignore */}
-          {new Date(item.createdAt).toLocaleDateString()}
+          {new Date(item?.finishedAt!).toLocaleDateString()}
         </Text>
       </View>
       <View style={styles.gameStatus}>
@@ -60,7 +67,7 @@ export default function GamesScreen() {
         <Text style={styles.errorText}>Error: {error.message}</Text>
       ) : (
         <FlatList
-          data={games}
+          data={sortedGames}
           renderItem={renderGameItem}
           keyExtractor={(item) => item.id}
           contentContainerStyle={styles.listContainer}
@@ -72,7 +79,6 @@ export default function GamesScreen() {
     </SafeAreaView>
   )
 }
-
 const styles = StyleSheet.create({
   container: {
     flex: 1,
