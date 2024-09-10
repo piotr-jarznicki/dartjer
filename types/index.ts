@@ -66,6 +66,7 @@ export interface Game {
       [leg: string]: ThrowData[]
     }
   }
+  screenType: 'singleScreen' | 'doubleScreen'
 }
 
 export type GameInvitation = Game | null

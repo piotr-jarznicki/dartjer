@@ -6,6 +6,7 @@ interface UserStatusUpdate {
   lastFinishedGameId?: string | null
   hasNewInvitation?: boolean
   gameId?: string | null
+  screenType?: 'singleScreen' | 'doubleScreen'
 }
 
 export async function updateUserStatus(

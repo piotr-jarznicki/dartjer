@@ -12,6 +12,7 @@ export default function GameLayout() {
       >
         <Stack.Screen name='index' />
         <Stack.Screen name='gameScreen/[id]' />
+        <Stack.Screen name='gameScreen/singleScreen/[id]' />
         <Stack.Screen name='invitation' />
       </Stack>
     </GameProvider>

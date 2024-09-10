@@ -35,6 +35,7 @@ export type GameData = {
   scores: number[]
   legs: number[]
   averages: number[]
+  screenType: 'singleScreen' | 'doubleScreen'
 }
 
 export const useGameData = (gameId: string) => {

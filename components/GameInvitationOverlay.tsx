@@ -37,6 +37,7 @@ export function GameInvitationOverlay() {
         hasNewInvitation: false,
         currentGameId: userData?.userStatus?.gameId,
         gameId: null,
+        screenType: gameData!.screenType,
       })
     } catch (error) {
       console.error('Błąd podczas dołączania do gry:', error)

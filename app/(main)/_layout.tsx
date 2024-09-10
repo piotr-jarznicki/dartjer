@@ -40,7 +40,15 @@ export default function MainLayout() {
     }
 
     if (userStatus?.currentGameId) {
-      router.navigate(`/(game)/gameScreen/${userStatus?.currentGameId}` as Href)
+      if (userStatus?.screenType === 'doubleScreen') {
+        router.navigate(
+          `/(game)/gameScreen/${userStatus?.currentGameId}` as Href,
+        )
+      } else if (userStatus?.screenType === 'singleScreen') {
+        router.navigate(
+          `/(game)/gameScreen/singleScreen/${userStatus?.currentGameId}` as Href,
+        )
+      }
     } else if (userStatus?.hasNewInvitation) {
       router.navigate('/(main)/(game)/invitation' as Href)
     } else if (userStatus?.lastFinishedGameId) {

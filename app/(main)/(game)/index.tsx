@@ -18,6 +18,8 @@ import UserAvatar from '@/components/UserAvatar'
 import { db } from '@/services/firebase/config'
 import { updateUserStatus } from '@/helpers/updateUserStatus'
 import CustomGameLengthControl from '@/components/CustomGameLengthControl'
+import PhoneIcon from '@/assets/icons/mobile-notch.svg'
+import PhonesIcon from '@/assets/icons/phones.svg'
 
 export interface GameSettings {
   gameType: 'single' | 'multiplayer'
@@ -26,6 +28,7 @@ export interface GameSettings {
   gameLength: string
   startingScore: string
   customGameLength?: string
+  screenType: 'singleScreen' | 'doubleScreen'
 }
 
 export default function CreateGameScreen() {
@@ -36,6 +39,7 @@ export default function CreateGameScreen() {
     gameFormat: 'legs',
     gameLength: '3',
     startingScore: '501',
+    screenType: 'doubleScreen',
   })
   const { userData } = useUserData()
   const { game, removePlayer, createGame } = useGame()
@@ -57,6 +61,41 @@ export default function CreateGameScreen() {
 
   const handleModal = () => {
     setModalVisible(true)
+  }
+
+  const handleCreateSingleScreenGame = async () => {
+    if (!game || !game.players || game.players.length < 2) {
+      console.error('Nie można utworzyć gry: brak wystarczającej liczby graczy')
+      return
+    }
+
+    const finalGameSettings = {
+      ...gameSettings,
+      gameLength:
+        gameSettings.gameLength === 'custom'
+          ? gameSettings.customGameLength || '3'
+          : gameSettings.gameLength,
+    }
+
+    if (finalGameSettings.gameLength !== 'custom') {
+      delete finalGameSettings.customGameLength
+    }
+
+    try {
+      // @ts-ignore
+      const gameKey = await createGame(finalGameSettings)
+      await updateUserStatus(game.players[0].id, {
+        hasNewInvitation: false,
+        currentGameId: gameKey,
+        screenType: gameSettings.screenType,
+      })
+
+      // setIsWaitingForResponse(true)
+      // listenForGameStart(game.players[1].id, gameKey)
+    } catch (error) {
+      console.error('Błąd podczas tworzenia gry:', error)
+      // setIsWaitingForResponse(false)
+    }
   }
 
   const handleCreateGame = async () => {
@@ -83,6 +122,7 @@ export default function CreateGameScreen() {
       await updateUserStatus(game.players[1].id, {
         hasNewInvitation: true,
         gameId: gameKey,
+        screenType: gameSettings.screenType,
       })
 
       setIsWaitingForResponse(true)
@@ -150,7 +190,21 @@ export default function CreateGameScreen() {
               <UserIcon />
               <Text style={styles.tileHeading}>Gracze</Text>
             </View>
-            <View style={{ marginVertical: 20 }}>
+
+            <View style={{ marginVertical: 10 }}>
+              <Switch
+                options={[
+                  { label: 'Jeden ekran', value: 'singleScreen' },
+                  { label: 'Dwa ekrany', value: 'doubleScreen' },
+                ]}
+                onValueChange={(value) =>
+                  handleSettingChange('screenType', value)
+                }
+                value={gameSettings.screenType}
+              />
+            </View>
+
+            <View style={{ marginVertical: 10 }}>
               <Switch
                 options={[
                   { label: 'Gra pojedyncza', value: 'single' },
@@ -338,7 +392,11 @@ export default function CreateGameScreen() {
                 styles.createGameButton,
                 isStartButtonDisabled && styles.disabledButton,
               ]}
-              onPress={handleCreateGame}
+              onPress={
+                gameSettings.screenType === 'singleScreen'
+                  ? handleCreateSingleScreenGame
+                  : handleCreateGame
+              }
               disabled={isStartButtonDisabled}
             >
               <Text
@@ -487,5 +545,13 @@ const styles = StyleSheet.create({
   },
   disabledButtonText: {
     color: '#666666',
+  },
+
+  phonesContainer: {
+    flexDirection: 'row',
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 10,
+    marginTop: 20,
   },
 })

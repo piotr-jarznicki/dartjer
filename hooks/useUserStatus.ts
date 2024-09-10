@@ -6,6 +6,7 @@ interface UserStatus {
   currentGameId: string | null
   lastFinishedGameId: string | null
   hasNewInvitation: boolean
+  screenType: 'singleScreen' | 'doubleScreen'
 }
 
 export function useUserStatus(userId: string | undefined) {
